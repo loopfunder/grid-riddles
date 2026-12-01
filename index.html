@@ -45,6 +45,26 @@
           <span class="sr-only" id="plate-status" role="status"></span>
         </div>
       </div>
+      <section class="edition" aria-label="Book activity">
+        <div class="edition-bar">
+          <h2 id="edition-heading">Happening now</h2>
+          <a id="replay-link" href="?replay=1">Replay</a>
+        </div>
+        <div id="happening">
+          <ul id="activity-list"></ul>
+          <p id="activity-news" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="people"><button id="people-toggle" type="button" aria-pressed="false">Show visitors</button> <span id="people-count"></span></div>
+        </div>
+        <div id="replay-panel" hidden>
+          <p id="replay-progress"></p><p id="replay-source"></p>
+          <div class="playback">
+            <button type="button" id="replay-play">Play</button>
+            <label>History <input type="range" id="replay-scrub" min="0" value="0" step="1"></label>
+            <label>Speed <select id="replay-speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+            <button type="button" id="back-live">Return to live</button>
+          </div>
+        </div>
+      </section>
       <div class="shelf-heading">
         <div><span class="eyebrow">Contents</span><h2>The collection</h2></div>
         <p id="book-count"></p>
@@ -52,7 +72,7 @@
       <p id="route-status" role="status" hidden></p>
       <ul id="riddle-list" class="riddle-list"></ul>
       <p id="empty-book" hidden>No riddles yet. The first checked piece will open the book.</p>
-      <div class="shelf-heading"><h2>Open riddle slots</h2><span id="slot-count"></span></div>
+      <div id="slot-heading" class="shelf-heading"><h2>Riddle slots</h2><span id="slot-count"></span></div>
       <ul class="riddle-list" id="slot-list"></ul>
     </section>
 

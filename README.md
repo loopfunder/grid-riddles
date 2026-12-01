@@ -65,3 +65,10 @@ private repositories.
 Code is licensed under [Apache 2.0](LICENSE). Riddles are licensed under
 [CC BY 4.0](LICENSE-RIDDLES). See [NOTICE](NOTICE) for attribution and
 [SECURITY.md](SECURITY.md) for private reporting.
+
+## Watch the book grow
+
+The collection shows who is building each plate. Open a slot to see its tier,
+time estimate and reservation link. Choose **Replay** or add `?replay=1` to
+the viewer URL to step through earlier editions. The [live viewer guide](docs/LIVE-VIEW.md)
+covers the data sources, headless interaction checks and replay capture.

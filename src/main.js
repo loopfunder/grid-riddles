@@ -1,3 +1,9 @@
+import {LiveBook, isId, label, relative, watchBook} from './live-book.js';
+import {replayControls} from './book-replay.js';
+import {presence} from './book-presence.js';
+export {LiveBook} from './live-book.js';
+export {planReplay} from './book-replay.js';
+
 const palette = ['Ink', 'Blue', 'Coral', 'Green', 'Gold', 'Slate', 'Pink', 'Orange', 'Teal', 'Violet'];
 const deltas = new Map([['ArrowLeft', [-1, 0]], ['ArrowRight', [1, 0]], ['ArrowUp', [0, -1]], ['ArrowDown', [0, 1]]]);
 const isColour = value => typeof value === 'string' && value.length === 1 && !/[^0-9]/.test(value);
@@ -5,10 +11,8 @@ const isGrid = value => Array.isArray(value) && value.length >= 1 && value.lengt
   && value.every(row => typeof row === 'string' && row.length >= 1 && row.length <= 12
     && !/[^0-9]/.test(row) && row.length === value[0].length);
 const inRange = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
-const isId = id => typeof id === 'string' && id.length === 4 && /^q(?:00[1-9]|0[12][0-9]|03[0-3])$/.test(id);
-
-async function loadCatalogue(fetchBook = fetch) {
-  const response = await fetchBook('./riddles/index.json');
+async function loadCatalogue(fetchBook = fetch, signal) {
+  const response = await fetchBook('./riddles/index.json',{cache:'no-cache',signal});
   if (!response.ok) throw Error('The book could not be loaded');
   const { version, riddles, slots = [] } = await response.json();
   if (version !== 1 || !Array.isArray(riddles) || riddles.length > 33) throw Error('Invalid riddle book');
@@ -24,6 +28,16 @@ async function loadCatalogue(fetchBook = fetch) {
       throw Error('Invalid riddle entry');
     }
     ids.add(entry.id);
+  }
+  if (!Array.isArray(slots) || slots.length > 33) throw Error('Invalid slots');
+  for (const slot of slots) {
+    const detail = slot?.detail;
+    if (!isId(slot?.id) || ids.has(slot.id) || typeof slot.title !== 'string'
+      || !['starter','standard','showcase'].includes(detail?.tier)
+      || !Number.isFinite(detail.effort?.minutes) || detail.effort.minutes <= 0
+      || detail.preview !== 'thumbs/slot-'+slot.id+'.svg'
+      || !Array.isArray(detail.needs) || !detail.needs.every(n => typeof n === 'string')) throw Error('Invalid slot');
+    ids.add(slot.id);
   }
   return { riddles, slots };
 }
@@ -93,7 +107,10 @@ function share(entry) {
   const status = el('span', 'share-status');
   status.setAttribute('role', 'status');
   button.addEventListener('click', async () => {
-    const address = new URL(`#${entry.id}`, location.href).href;
+    const pieceUrl = new URL(location.href);
+    pieceUrl.searchParams.delete('replay');
+    pieceUrl.hash = entry.id;
+    const address = pieceUrl.href;
     try {
       await navigator.clipboard.writeText(address);
       status.textContent = 'Copied';
@@ -113,6 +130,7 @@ function share(entry) {
 function card(entry) {
   const item = el('li', 'riddle-card');
   const link = el('a', 'card-link');
+  item.dataset.plate = entry.id;
   link.href = `#${entry.id}`;
   const art = el('div', 'card-art');
   art.setAttribute('aria-hidden', 'true');
@@ -130,23 +148,45 @@ function card(entry) {
 }
 
 function slotCard({id, title, detail}) {
-  const card = el('li', 'riddle-card slot-card');
+  const item = el('li', 'riddle-card slot-card');
+  item.dataset.plate = id;
+  const button = el('button', 'slot-button');
+  button.type = 'button';
   const image = el('img', 'thumbnail');
   image.src = detail.preview;
-  image.alt = `Sketch of the proposed teaching pair for ${title}`;
+  image.alt = '';
   image.loading = 'lazy';
-  const body = el('div', 'card-text');
+  const header = el('span','slot-heading');
+  const status = el('span','slot-state');
+  const compute = ['light','standard','heavy'].includes(detail.effort.model) ? ' · '+detail.effort.model+' compute' : '';
+  header.append(el('span','eyebrow',id.toUpperCase()+' · '+detail.tier),
+    el('strong',null,title), el('span','card-meta','About '+detail.effort.minutes+' min'+compute),status);
+  button.append(image,header);
+  const panel = el('div','card-text');
+  panel.id = 'slot-info-'+id;
+  panel.hidden = true;
+  button.setAttribute('aria-controls',panel.id);
+  button.setAttribute('aria-expanded','false');
+  button.onclick = () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded',String(!panel.hidden));
+  };
   const requirements = el('details');
   const list = el('ul');
   list.append(...detail.needs.map(need => el('li', null, need)));
   requirements.append(el('summary', null, 'What to make'), list, el('p', null, detail.effort.why));
-  const link = el('a', 'contribute', 'Add this piece with your own agent');
-  link.href = 'https://loopfunder.com/help-build/grid-riddles';
-  body.append(el('span', 'eyebrow', `${id.toUpperCase()} · ${detail.tier}`), el('h3', null, title),
-    el('p', null, detail.summary), el('p', 'card-meta', `About ${detail.effort.minutes} min · ${detail.effort.model} model`),
-    requirements, link);
-  card.append(image, body);
-  return card;
+  const claim = el('a','contribute','Claim this spot');
+  claim.href = 'https://loopfunder.com/help-build/grid-riddles?claim='+id;
+  panel.append(el('p',null,detail.summary),requirements,el('p',null,'How it works — reserve this slot on the board, then give its instructions to your agent.'),claim);
+  item.append(button,panel);
+  function update(row,replay) {
+    item.dataset.state = row?.state || 'open';
+    const text = label(row);
+    if (status.textContent !== text) status.textContent = text;
+    button.title = text;
+    claim.hidden = Boolean(row) || replay;
+  }
+  return {item,button,panel,update};
 }
 
 function readingNote({examples}) {
@@ -287,9 +327,9 @@ function editor(get) {
 
 async function mount() {
   const get = id => document.getElementById(id);
-  let riddles, slots;
+  const live = new LiveBook();
   try {
-    ({riddles, slots} = await loadCatalogue());
+    live.publish(await loadCatalogue(fetch,AbortSignal.timeout(8000)));
   } catch {
     const retry = el('button', 'copy-link', 'Try again');
     retry.addEventListener('click', () => location.reload());
@@ -300,20 +340,19 @@ async function mount() {
   const book = get('book');
   const play = get('play');
   const routeStatus = get('route-status');
-  const cards = riddles.map(card);
+  const cards = new Map(), openings = new Map();
   const startAnswer = editor(get);
   get('jump-answer').addEventListener('click', () => get('answer-grid').querySelector('[tabindex="0"]').focus());
-  let current;
-  get('riddle-list').replaceChildren(...cards.map(entry => entry.item));
-  get('book-count').textContent = `${riddles.length} ${riddles.length === 1 ? 'riddle' : 'riddles'}`;
-  get('empty-book').hidden = Boolean(riddles.length);
-  get('slot-list').replaceChildren(...slots.map(slotCard));
-  get('slot-count').textContent = `${slots.length} open`;
-  const rank = {starter: 1, standard: 2, showcase: 3};
-  const featured = [...riddles].sort((a, b) =>
-    (rank[b.tier] ?? 0) - (rank[a.tier] ?? 0) || b.stats.steps - a.stats.steps)[0];
-  get('cover-plate').hidden = !featured;
-  if (featured) {
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const people = presence(get,motion);
+  let current, featured, riddles = [], playback;
+  let previousIds, lastStrip, lastStates = new Map();
+  const rank = {starter:1,standard:2,showcase:3};
+  function cover() {
+    const next = [...riddles].sort((a,b) => (rank[b.tier] ?? 0)-(rank[a.tier] ?? 0) || b.stats.steps-a.stats.steps)[0];
+    get('cover-plate').hidden = get('start-riddle').hidden = !next;
+    if (!next || featured === next) {featured=next;return;}
+    featured = next;
     const url = `#${featured.id}`;
     get('start-riddle').href = url;
     get('start-riddle').hidden = false;
@@ -329,15 +368,108 @@ async function mount() {
       get('plate-pair').replaceChildren(staticGrid(pair.input, 'Input'), arrow, staticGrid(pair.output, 'Output'));
       get('plate-count').textContent = `Example ${index + 1} of ${featured.examples.length} · ${byline(featured)}`;
     }
-    get('turn-example').addEventListener('click', () => {
+    get('turn-example').onclick = () => {
       index = (index + 1) % featured.examples.length;
       showExample();
       get('plate-status').textContent = `${featured.title}, ${get('plate-count').textContent}`;
-    });
+    };
     showExample();
   }
 
-  function route() {
+  function reconcile(list,nodes) {
+    const keep = new Set(nodes);
+    for (const child of [...list.children]) if (!keep.has(child)) child.remove();
+    nodes.forEach((node,i) => {if (list.children[i] !== node) list.insertBefore(node,list.children[i] ?? null);});
+  }
+
+  function strip() {
+    const states = new Map(), lines = [];
+    for (const slot of live.catalogue.slots) {
+      const row = live.status(slot.id);
+      if (row) {
+        states.set(slot.id,label(row));
+        lines.push([slot.title,label(row),relative(row.since)]);
+      }
+    }
+    const arrivals = riddles.map(p => ({p,...live.placed(p.id)})).sort((a,b) =>
+      (Date.parse(b.at)||0)-(Date.parse(a.at)||0) || a.p.id.localeCompare(b.p.id));
+    for (const {p,handle} of arrivals) {
+      states.set(p.id,'Placed by '+handle);
+    }
+    for (const {p,handle,at} of arrivals.slice(0,5)) lines.push([p.title,'Placed by '+handle,relative(at)]);
+    const text = JSON.stringify(lines);
+    if (text !== lastStrip) {
+      const entries = lines.map(([title,state,time]) => {
+        const li = el('li');
+        li.append(el('strong',null,title),el('span',null,state+' · '+time));
+        return li;
+      });
+      get('activity-list').replaceChildren(...(entries.length ? entries : [el('li',null,'Waiting for the first arrival.')]));
+      lastStrip = text;
+    }
+    const changes = [];
+    for (const [id,state] of states) if (lastStates.get(id) !== state) changes.push(id.toUpperCase()+' · '+state);
+    for (const [id,state] of lastStates) {
+      if (states.has(id)) continue;
+      if (state.startsWith('Placed')) changes.push(id.toUpperCase()+' · Removed');
+      else if (live.online) changes.push(id.toUpperCase()+' · Slot reopened');
+    }
+    if (lastStates.size && changes.length) get('activity-news').textContent = changes.join('. ');
+    lastStates = states;
+  }
+
+  function render(frame = null) {
+    const playingBack = Boolean(frame);
+    const focusPlate = document.activeElement.closest('[data-plate]')?.dataset.plate;
+    riddles = (frame?.pieces ?? live.pieces()).map(piece => {
+      const key = JSON.stringify(piece);
+      if (cards.get(piece.id)?.key !== key) cards.set(piece.id,{...card(piece),key,piece});
+      return cards.get(piece.id).piece;
+    });
+    const ids = new Set(riddles.map(p => p.id));
+    const nodes = riddles.map(p => {
+      const {item} = cards.get(p.id);
+      if (!playingBack && previousIds && !previousIds.has(p.id)) {
+        item.classList.add('arrived');
+      }
+      const credit = (!playingBack || frame.end) && live.placed(p.id);
+      const line = item.querySelector('.card-meta');
+      const by = credit?.at ? 'Placed by '+credit.handle : byline(p);
+      if (line.textContent !== by) line.textContent = by;
+      return item;
+    });
+    if (!playingBack) previousIds = ids;
+    for (const row of frame?.historical ?? []) {
+      const item = el('li','riddle-card historical');
+      item.append(el('span','eyebrow',row.item_id.toUpperCase()+' · Historical plate'),el('strong',null,row.title));
+      nodes.push(item);
+    }
+    reconcile(get('riddle-list'),nodes);
+    get('book-count').textContent = nodes.length+' '+(nodes.length===1?'riddle':'riddles');
+    get('empty-book').hidden = Boolean(nodes.length);
+    get('empty-book').textContent = playingBack?'The book is empty.':'No riddles yet. The first checked piece will open the book.';
+    cover();
+    let open = 0;
+    const slotNodes = live.catalogue.slots.map(slot => {
+      const key = JSON.stringify(slot);
+      if (openings.get(slot.id)?.key !== key) openings.set(slot.id,{...slotCard(slot),key});
+      const entry = openings.get(slot.id), row = live.status(slot.id);
+      entry.update(row,playingBack);
+      if (!row) open++;
+      return entry.item;
+    });
+    reconcile(get('slot-list'),slotNodes);
+    get('slot-heading').hidden = get('slot-list').hidden = playingBack && !frame.end;
+    get('slot-count').textContent = open+' open';
+    if (!playingBack) strip();
+    route(false);
+    if (focusPlate && document.activeElement === document.body) {
+      (document.querySelector('[data-plate="'+focusPlate+'"] :is(a,button)') || get('book-title')).focus({preventScroll:true});
+    }
+    people.draw();
+  }
+
+  function route(navigate = true) {
     const previous = current;
     const hash = window.location.hash === '#content' ? '' : window.location.hash;
     current = riddles.find(entry => hash === `#${entry.id}`);
@@ -345,11 +477,22 @@ async function mount() {
     play.hidden = !current;
     if (!current) {
       document.title = 'Grid Riddles';
-      routeStatus.hidden = !hash;
-      routeStatus.textContent = hash ? 'That riddle isn’t in the book.' : '';
-      if (previous) cards[riddles.indexOf(previous)].link.focus();
+      delete play.dataset.plate;
+      const slot = openings.get(hash.slice(1));
+      const available = slot?.item.isConnected && !get('slot-list').hidden;
+      routeStatus.hidden = !hash || available;
+      routeStatus.textContent = routeStatus.hidden ? '' : 'That riddle isn’t in the book.';
+      if (available && navigate) {
+        if (slot.panel.hidden) slot.button.click();
+        slot.button.focus();
+      } else if (previous) (cards.get(previous.id)?.link.isConnected ? cards.get(previous.id).link : get('book-title')).focus();
       return;
     }
+    play.dataset.plate = current.id;
+    const next = get('next-riddle');
+    const nextIndex = (riddles.indexOf(current) + 1) % riddles.length;
+    next.hidden = riddles.length <= 1;
+    next.href = `#${riddles[nextIndex].id}`;
     if (previous === current) return;
     document.title = `${current.title} · Grid Riddles`;
     get('riddle-title').textContent = current.title;
@@ -359,10 +502,6 @@ async function mount() {
     get('play-share').replaceChildren(share(current));
     get('examples').replaceChildren(...current.examples.map(exampleCard));
     get('test-input').replaceChildren(staticGrid(current.test, 'Test input'));
-    const next = get('next-riddle');
-    const nextIndex = (riddles.indexOf(current) + 1) % riddles.length;
-    next.hidden = riddles.length <= 1;
-    next.href = `#${riddles[nextIndex].id}`;
     startAnswer(current.answer);
     get('riddle-title').focus({ preventScroll: true });
     get('book-link').scrollIntoView({ block: 'start' });
@@ -372,7 +511,25 @@ async function mount() {
     event.preventDefault();
     get('content').focus();
   });
-  window.addEventListener('hashchange', route);
+  const poll = watchBook(live,signal => loadCatalogue(fetch,signal),() => render());
+  function mode(replay) {
+    get('edition-heading').textContent = replay ? 'Grid Riddles replay' : 'Happening now';
+    get('book-link').textContent = replay ? '← Back to replay' : '← Back to the book';
+    poll(!replay && !document.hidden);
+    people.sync(!replay && !document.hidden);
+  }
+  playback = replayControls(get,live,render,mode,motion);
+  render();
+  void playback.sync();
+  mode(playback.active);
+  window.addEventListener('hashchange',() => {
+    if (playback.active && location.hash) playback.pause();
+    route();
+    people.draw();
+  });
+  document.addEventListener('visibilitychange',() => mode(playback.active));
+  window.addEventListener('pagehide',() => {poll(false);people.sync(false);});
+  window.addEventListener('pageshow',() => mode(playback.active));
   route();
 }
 

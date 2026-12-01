@@ -227,3 +227,32 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .slot-card summary { cursor: pointer; color: var(--violet); }
 .slot-card details ul { padding-left: 1.2rem; }
 #riddle-note { max-width: 62ch; margin-block: .8rem; }
+
+.edition { border-block-start: 1px solid var(--ink); padding: 1.1rem 0 1.4rem; }
+.edition-bar, .people, .playback { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
+.edition-bar { justify-content: space-between; }
+.edition h2 { font: normal 1.8rem Georgia, serif; }
+.edition a, .edition button { font-weight: 650; color: var(--violet); }
+.edition button, .edition select { padding: .45rem .7rem; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-radius: .3rem; }
+#activity-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .6rem 1rem; list-style: none; padding: 0; margin: .85rem 0; }
+#activity-list li { border-left: 2px solid var(--rule); padding-left: .6rem; font-size: .85rem; }
+#activity-list span, .slot-heading > * { display: block; }
+#activity-list span, .people { color: var(--muted); font-size: .8rem; }
+.playback { margin-top: .7rem; }
+.playback input { vertical-align: middle; max-width: 100%; }
+[data-plate] { position: relative; }
+.slot-button { width: 100%; border: 0; background: transparent; text-align: left; padding: 0; }
+.slot-button:focus-visible { outline-offset: -4px; }
+.slot-heading { display: grid; gap: .3rem; padding: .9rem 1rem; }
+.slot-heading strong { font: 1.55rem Georgia, serif; }
+.slot-state { width: fit-content; font-size: .8rem; color: var(--violet); }
+.slot-card:not([data-state="open"]) .slot-state { background: var(--ochre); color: var(--ink); padding: .2rem .45rem; border-left: .3rem solid var(--rule); }
+.slot-card[data-state="claimed"] { border-style: dashed; }
+.historical { padding: 1rem; border-style: dashed; }
+.visitor-mark { position: absolute; z-index: 1; width: .75rem; height: .75rem; border: 2px solid var(--white); background: var(--violet); box-shadow: 0 0 0 1px var(--ink); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .slot-card:is([data-state="checked"],[data-state="agreeing"],[data-state="submitted"]) { animation: check-outline 2s ease-in-out infinite alternate; }
+  .arrived { animation: plate-arrival 1.3s ease-out; }
+  @keyframes check-outline { to { box-shadow: inset 0 0 0 3px var(--violet); } }
+  @keyframes plate-arrival { from { transform: translateY(.7rem); box-shadow: 0 0 0 4px var(--violet); } }
+}
