@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { slotId } from './riddle.mjs';
+
+const prompts = [
+  [
+    ['Side by side', 'Try a horizontal echo. Use asymmetric motifs whose repeats are easy to count.'],
+    ['Stacked tiles', 'Try a vertical echo. Show a shallow motif and a taller motif.'],
+    ['Find the frame', 'Try a crop with a marker colour. Vary the margins and the crop size.'],
+    ['Falling beads', 'Try downward gravity. Put two colours in the same column to show which arrives first.'],
+    ['Against one wall', 'Try pushing colours towards the left edge. Vary the gaps and keep the rows distinct.'],
+    ['A square of echoes', 'Try repeating a tiny motif across and down. Show that copies keep their orientation.'],
+    ['Tight margins', 'Try cropping around a spread of coloured landmarks. Leave a different colour inside the rectangle.'],
+    ['A different background', 'Try horizontal gravity with a nonzero background. Show that zero can move like another colour.'],
+    ['Floating tiles', 'Try upward gravity. Leave clear gaps above different combinations of tiles.'],
+    ['A triple echo', 'Try repeating a narrow motif three times. Vary the widths of the starting motifs.'],
+  ],
+  [
+    ['Frame and turn', 'Try a crop followed by a turn. Use a non-square result so the turn is easy to read.'],
+    ['Echo in new colours', 'Try repeating a motif and changing one of its colours. Keep some colours as anchors.'],
+    ['A sideways fall', 'Try gravity followed by a turn. Show tiles of several colours in the same line.'],
+    ['Frame and echo', 'Try repeating a cropped region. Vary what the crop removes.'],
+    ['An echo that settles', 'Try repeating a motif and then applying gravity. Use gaps between coloured cells.'],
+    ['Settle and tint', 'Try gravity and recolouring together. Show what stays unchanged as well as what moves.'],
+    ['Tidy the frame', 'Try cropping and packing the cells that remain. Leave blank space inside the frame.'],
+    ['Turn the copies', 'Try repeating and turning a rectangular motif. Keep the output small enough to compare by eye.'],
+    ['A frame on its side', 'Try rotating and then cropping. Give the examples different marker layouts.'],
+    ['New frame markers', 'Try changing which cells count as crop markers. Include a distracting colour outside the crop.'],
+  ],
+  [
+    ['Settle inside the frame', 'Try framing, packing and recolouring one scene. Use each example to clarify a different part of the rule.'],
+    ['Tilt the coloured echo', 'Try making copies, turning them and changing a colour. Vary the shape and colour of the motif.'],
+    ['Settle before the echo', 'Try settling cells before a crop and repeat. Use one example where that order makes a difference.'],
+    ['A turn changes the fall', 'Try orienting, packing and recolouring. Show enough gaps to make the packing direction clear.'],
+    ['Turn a framed echo', 'Try cropping, turning and repeating. Make the cropped shape asymmetric.'],
+    ['Pack a coloured repeat', 'Try changing a background colour before gravity and repeat. Show the changed colour in the demos.'],
+    ['Copies after the tilt', 'Try gravity, a turn and repetition. Use two foreground colours so order stays visible.'],
+    ['Markers in a mirror', 'Try recolouring, cropping and mirroring. Put a unique feature off-centre to reveal the mirror.'],
+    ['Pack a turned frame', 'Try turning, cropping and applying gravity. Vary the free space inside the frame.'],
+    ['Settle the repeated frame', 'Try cropping, repeating and applying gravity. Let one example have a different repeating width.'],
+  ],
+];
+
+export function makeItems() {
+  const seeds = ['Corner posts', 'The settling tray', 'Postcard press'];
+  const entries = [
+    ...seeds.map(title => ({ title, brief: 'Starter riddle from the Grid Riddles editors.', tier: 1 })),
+    ...prompts.flatMap((tierPrompts, i) => tierPrompts.map(([title, brief]) => ({ title, brief, tier: i + 1 }))),
+  ];
+  return entries.map(({ title, brief, tier }, i) => {
+    const itemId = slotId(i + 1);
+    const size = 3 * tier + 3;
+    const steps = 4 * tier;
+    const intro = ['A warm-up.', 'A two-operation challenge.', 'A three-operation challenge.'][tier - 1];
+    return {
+      item_id: itemId, title, brief: `${intro} ${brief} The suggested design is optional.`,
+      acceptance: `Add only riddles/${itemId}.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits ${size} by ${size}, with 1 to ${steps} steps and at least ${tier} distinct operation ${tier === 1 ? 'kind' : 'kinds'}. Each step must matter. The base checker must accept it. See docs/FORMAT.md.`,
+      points: tier * 10, slot_path: `riddles/${itemId}.json`, check_kind: 'auto', depends_on: [],
+      spec: { max_width: size, max_height: size, max_steps: steps, min_kinds: tier },
+    };
+  });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const directory = new URL('../../desk/items/', import.meta.url);
+  mkdirSync(directory, { recursive: true });
+  for (const item of makeItems()) {
+    writeFileSync(new URL(item.item_id + '.json', directory), JSON.stringify(item, null, 2) + '\n');
+  }
+}

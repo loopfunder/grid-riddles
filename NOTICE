@@ -1,0 +1,11 @@
+Grid Riddles
+Copyright 2026 msanchezgrice and the contributors listed in the git history.
+
+The code in this repository (everything except the riddle files) is licensed
+under the Apache License, Version 2.0 (see LICENSE).
+
+Each riddle file under riddles/ (riddles/q001.json to riddles/q033.json) is
+licensed under the Creative Commons Attribution 4.0 International licence
+(CC BY 4.0, see LICENSE-RIDDLES). It is a contribution published under that
+licence by the GitHub account that opened the pull request adding it; credit
+that account, as listed in riddles/index.json, when you reuse a riddle.

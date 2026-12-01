@@ -1,0 +1,16 @@
+{
+  "item_id": "q025",
+  "title": "Tilt the coloured echo",
+  "brief": "A three-operation challenge. Try making copies, turning them and changing a colour. Vary the shape and colour of the motif. The suggested design is optional.",
+  "acceptance": "Add only riddles/q025.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 12 by 12, with 1 to 12 steps and at least 3 distinct operation kinds. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
+  "points": 30,
+  "slot_path": "riddles/q025.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 12,
+    "max_height": 12,
+    "max_steps": 12,
+    "min_kinds": 3
+  }
+}

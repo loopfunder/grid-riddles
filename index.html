@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A shared book of visual riddles. Read the examples, find the rule and paint the missing grid.">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>Grid Riddles</title>
+  <link rel="icon" href="./src/icon.png">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="masthead shell">
+    <a class="brand" href="./" aria-label="Grid Riddles home">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      Grid Riddles
+    </a>
+    <a class="contribute" href="https://loopfunder.com/help-build/grid-riddles">Add a piece with your own agent</a>
+  </header>
+  <main id="content" class="shell" tabindex="-1">
+    <h1 class="sr-only">Grid Riddles</h1>
+    <noscript><p>Enable JavaScript to browse the book and paint answers.</p></noscript>
+    <p id="load-status" class="load-status" role="status">Opening the book…</p>
+
+    <section id="book" aria-labelledby="book-title" hidden>
+      <div class="intro">
+        <h2 id="book-title" tabindex="-1">Find the rule.<br><em>Paint the answer.</em></h2>
+        <p>Each riddle gives you three worked examples. Figure out what changes, then paint what comes next.</p>
+      </div>
+      <div class="shelf-heading">
+        <h2>The book</h2>
+        <p id="book-count"></p>
+      </div>
+      <p id="route-status" role="status" hidden></p>
+      <ul id="riddle-list" class="riddle-list"></ul>
+    </section>
+
+    <section id="play" aria-labelledby="riddle-title" hidden>
+      <a id="book-link" class="book-link" href="#">← Back to the book</a>
+      <div class="play-title">
+        <h2 id="riddle-title" tabindex="-1"></h2>
+        <p id="riddle-meta"></p>
+      </div>
+      <div class="play-layout">
+        <section class="examples-section" aria-labelledby="examples-title">
+          <h3 id="examples-title">Worked examples</h3>
+          <ol id="examples" class="examples"></ol>
+        </section>
+        <section class="solve-section" aria-labelledby="solve-title">
+          <h3 id="solve-title">Your turn</h3>
+          <div class="solve-body">
+            <div id="test-input"></div>
+            <div class="editor">
+              <h4 id="answer-title">Paint the output <span id="answer-size"></span></h4>
+              <p id="answer-help">Choose a colour, then paint a square. Use the arrows to move and Space to paint, or type 0–9 to paint directly.</p>
+              <div id="palette" class="palette" role="group" aria-label="Paint colours"></div>
+              <div class="answer-scroll">
+                <div id="answer-grid" class="grid answer-grid" role="group" aria-labelledby="answer-title" aria-describedby="answer-help"></div>
+              </div>
+              <div class="actions">
+                <button type="button" id="check-answer" class="primary">Check answer</button>
+                <button type="button" id="fill-answer">Fill</button>
+                <button type="button" id="clear-answer">Clear</button>
+              </div>
+              <p id="answer-status" class="answer-status" role="status" aria-atomic="true"></p>
+            </div>
+          </div>
+          <a id="next-riddle" class="next-link" href="#" hidden>Next riddle →</a>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">A community-built riddle book</footer>
+</body>
+</html>

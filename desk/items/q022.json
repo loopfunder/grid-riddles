@@ -1,0 +1,16 @@
+{
+  "item_id": "q022",
+  "title": "A frame on its side",
+  "brief": "A two-operation challenge. Try rotating and then cropping. Give the examples different marker layouts. The suggested design is optional.",
+  "acceptance": "Add only riddles/q022.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 9 by 9, with 1 to 8 steps and at least 2 distinct operation kinds. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
+  "points": 20,
+  "slot_path": "riddles/q022.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 9,
+    "max_height": 9,
+    "max_steps": 8,
+    "min_kinds": 2
+  }
+}

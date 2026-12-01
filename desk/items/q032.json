@@ -1,0 +1,16 @@
+{
+  "item_id": "q032",
+  "title": "Pack a turned frame",
+  "brief": "A three-operation challenge. Try turning, cropping and applying gravity. Vary the free space inside the frame. The suggested design is optional.",
+  "acceptance": "Add only riddles/q032.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 12 by 12, with 1 to 12 steps and at least 3 distinct operation kinds. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
+  "points": 30,
+  "slot_path": "riddles/q032.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 12,
+    "max_height": 12,
+    "max_steps": 12,
+    "min_kinds": 3
+  }
+}

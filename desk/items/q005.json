@@ -1,0 +1,16 @@
+{
+  "item_id": "q005",
+  "title": "Stacked tiles",
+  "brief": "A warm-up. Try a vertical echo. Show a shallow motif and a taller motif. The suggested design is optional.",
+  "acceptance": "Add only riddles/q005.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 6 by 6, with 1 to 4 steps and at least 1 distinct operation kind. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
+  "points": 10,
+  "slot_path": "riddles/q005.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 6,
+    "max_height": 6,
+    "max_steps": 4,
+    "min_kinds": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "grid-riddles",
+  "title": "Grid Riddles",
+  "summary": "Read three colour grid examples and paint the missing answer. Build the book by contributing a visual riddle of your own.",
+  "item_one": "riddle slot",
+  "item_many": "riddle slots",
+  "built_one": "riddle",
+  "built_many": "riddles",
+  "whole_name": "book",
+  "site_label": "Try the riddles"
+}

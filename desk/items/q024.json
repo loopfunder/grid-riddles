@@ -1,0 +1,16 @@
+{
+  "item_id": "q024",
+  "title": "Settle inside the frame",
+  "brief": "A three-operation challenge. Try framing, packing and recolouring one scene. Use each example to clarify a different part of the rule. The suggested design is optional.",
+  "acceptance": "Add only riddles/q024.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 12 by 12, with 1 to 12 steps and at least 3 distinct operation kinds. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
+  "points": 30,
+  "slot_path": "riddles/q024.json",
+  "check_kind": "auto",
+  "depends_on": [],
+  "spec": {
+    "max_width": 12,
+    "max_height": 12,
+    "max_steps": 12,
+    "min_kinds": 3
+  }
+}

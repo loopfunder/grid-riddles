@@ -1,0 +1,20 @@
+node_modules/
+.DS_Store
+*.log
+# CI scratch space; never committed
+scratch/
+base/
+pr.git/
+_site/
+# the riddle list is built when the site is deployed (or locally: npm run registry)
+riddles/index.json
+.env
+.env.*
+# local agent tooling
+.claude/
+
+# Local proofs and input briefs
+witnesses/
+.test-tmp/
+SPEC.md
+IDEA.json

@@ -1,0 +1,270 @@
+const palette = ['Ink', 'Blue', 'Coral', 'Green', 'Gold', 'Slate', 'Pink', 'Orange', 'Teal', 'Violet'];
+const deltas = new Map([['ArrowLeft', [-1, 0]], ['ArrowRight', [1, 0]], ['ArrowUp', [0, -1]], ['ArrowDown', [0, 1]]]);
+const isColour = value => typeof value === 'string' && value.length === 1 && !/[^0-9]/.test(value);
+const isGrid = value => Array.isArray(value) && value.length >= 1 && value.length <= 12
+  && value.every(row => typeof row === 'string' && row.length >= 1 && row.length <= 12
+    && !/[^0-9]/.test(row) && row.length === value[0].length);
+const inRange = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
+const isId = id => typeof id === 'string' && id.length === 4 && /^q(?:00[1-9]|0[12][0-9]|03[0-3])$/.test(id);
+
+export async function loadBook(fetchBook = fetch) {
+  const response = await fetchBook('./riddles/index.json');
+  if (!response.ok) throw Error('The book could not be loaded');
+  const { version, riddles } = await response.json();
+  if (version !== 1 || !Array.isArray(riddles) || riddles.length > 33) throw Error('Invalid riddle book');
+  const ids = new Set();
+  for (const entry of riddles) {
+    if (!isId(entry?.id) || ids.has(entry.id)
+        || typeof entry.title !== 'string' || !entry.title.trim() || entry.title.length > 60
+        || typeof entry.author !== 'string' || !entry.author.trim() || entry.author.length > 60
+        || !Array.isArray(entry.examples) || entry.examples.length !== 3
+        || !entry.examples.every(pair => isGrid(pair?.input) && isGrid(pair?.output))
+        || !isGrid(entry.test) || !isGrid(entry.answer)
+        || !inRange(entry.stats?.steps, 1, 12) || !inRange(entry.stats?.colours, 1, 10)) {
+      throw Error('Invalid riddle entry');
+    }
+    ids.add(entry.id);
+  }
+  return riddles;
+}
+
+export function scoreAnswer(painted, solution) {
+  let missing = 0;
+  let wrong = 0;
+  solution.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      if (painted[y][x] === ' ') missing++;
+      else if (painted[y][x] !== row[x]) wrong++;
+    }
+  });
+  return { missing, wrong };
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function dimensions(node, w, h) {
+  node.style.setProperty('--w', w);
+  node.style.setProperty('--h', h);
+}
+
+function staticGrid(rows, label, mini = false) {
+  const figure = el('figure', mini ? 'mini-figure' : 'grid-figure');
+  const width = rows[0].length;
+  const height = rows.length;
+  const grid = el('div', mini ? 'grid mini-grid' : 'grid static-grid');
+  grid.setAttribute('aria-hidden', 'true');
+  dimensions(grid, width, height);
+  for (const row of rows) for (const code of row) {
+    const cell = el('span', 'cell', mini ? undefined : code);
+    cell.dataset.colour = code;
+    grid.append(cell);
+  }
+  if (!mini) {
+    const caption = el('figcaption', null, label);
+    caption.append(el('span', 'grid-size', ` ${width}×${height}`));
+    figure.append(caption);
+    const description = rows.map((row, i) =>
+      `Row ${i + 1}: ${[...row].map(code => `${code} ${palette[code]}`).join(', ')}.`).join(' ');
+    figure.append(el('p', 'sr-only', `${width} columns and ${height} rows. ${description}`));
+  }
+  figure.append(grid);
+  return figure;
+}
+
+const byline = entry => `By ${entry.author}`;
+const stats = ({ steps, colours }) =>
+  `${steps} ${steps === 1 ? 'step' : 'steps'} · ${colours} colours`;
+
+function card(entry) {
+  const item = el('li', 'riddle-card');
+  const link = el('a', 'card-link');
+  link.href = `#${entry.id}`;
+  const art = el('div', 'card-art');
+  art.setAttribute('aria-hidden', 'true');
+  art.append(staticGrid(entry.examples[0].input, '', true), el('span', 'preview-arrow', '→'),
+    staticGrid(entry.examples[0].output, '', true));
+  const text = el('div', 'card-text');
+  text.append(el('h3', null, entry.title), el('p', 'card-meta', byline(entry)),
+    el('p', 'card-meta', stats(entry.stats)));
+  link.append(art, text, el('span', 'card-arrow', '↗'));
+  link.lastChild.setAttribute('aria-hidden', 'true');
+  item.append(link);
+  return { item, link };
+}
+
+function exampleCard({ input, output }, i) {
+  const item = el('li', 'example');
+  const wide = Math.max(input[0].length, output[0].length) > 6;
+  const pair = el('div', wide ? 'example-pair wide' : 'example-pair');
+  const arrow = el('span', 'pair-arrow', '→');
+  arrow.setAttribute('aria-hidden', 'true');
+  pair.append(staticGrid(input, 'Input'), arrow, staticGrid(output, 'Output'));
+  item.append(el('h4', null, `Example ${i + 1}`), pair);
+  return item;
+}
+
+function editor(get) {
+  const board = get('answer-grid');
+  const status = get('answer-status');
+  let solution, painted, cells, width, height;
+  let selected = '0';
+  let tabStop;
+  const paletteButtons = palette.map((name, i) => {
+    const button = el('button', 'swatch', String(i));
+    button.type = 'button';
+    button.dataset.colour = i;
+    button.title = `${i} ${name}`;
+    button.setAttribute('aria-label', `Paint colour ${i}, ${name}`);
+    button.addEventListener('click', () => select(String(i)));
+    return button;
+  });
+  get('palette').replaceChildren(...paletteButtons);
+
+  function select(code) {
+    selected = code;
+    paletteButtons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === Number(code))));
+    get('fill-answer').title = `Fill all squares with ${code} ${palette[code]}`;
+    get('fill-answer').setAttribute('aria-label', get('fill-answer').title);
+  }
+
+  function setCell(x, y, code) {
+    const button = cells[y][x];
+    painted[y][x] = code;
+    button.textContent = code;
+    button.dataset.colour = code;
+    const value = code === ' ' ? 'unpainted' : `${code} ${palette[code]}`;
+    button.setAttribute('aria-label', `Row ${y + 1}, column ${x + 1}, ${value}`);
+  }
+
+  function setTabStop(button) {
+    if (tabStop) tabStop.tabIndex = -1;
+    button.tabIndex = 0;
+    tabStop = button;
+  }
+
+  function setStatus(message, result = '') {
+    status.textContent = message;
+    status.dataset.result = result;
+  }
+
+  function paint(x, y, code) {
+    setCell(x, y, code);
+    if (status.textContent) setStatus('');
+  }
+
+  function reset(code, message) {
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) setCell(x, y, code);
+    setStatus(message);
+  }
+
+  get('clear-answer').addEventListener('click', () => reset(' ', 'All squares cleared.'));
+  get('fill-answer').addEventListener('click', () => reset(selected, `Filled with ${selected} ${palette[selected]}.`));
+  get('check-answer').addEventListener('click', () => {
+    const { missing, wrong } = scoreAnswer(painted, solution);
+    if (missing) setStatus(`${missing} ${missing === 1 ? 'square still needs' : 'squares still need'} paint.`, 'retry');
+    else if (wrong) setStatus(`${wrong} ${wrong === 1 ? 'square differs' : 'squares differ'} from the answer. Try again.`, 'retry');
+    else setStatus('Correct! You found the rule.', 'correct');
+  });
+
+  return function start(answer) {
+    solution = answer;
+    width = answer[0].length;
+    height = answer.length;
+    painted = Array.from({ length: height }, () => Array(width).fill(' '));
+    dimensions(board, width, height);
+    get('answer-size').textContent = `${width}×${height}`;
+    select('0');
+
+    cells = Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => {
+      const cell = el('button', 'cell');
+      cell.type = 'button';
+      cell.tabIndex = -1;
+      cell.addEventListener('focus', () => setTabStop(cell));
+      cell.addEventListener('click', () => {
+        setTabStop(cell);
+        paint(x, y, selected);
+      });
+      cell.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (deltas.has(event.key)) {
+          event.preventDefault();
+          const [dx, dy] = deltas.get(event.key);
+          cells[y + dy]?.[x + dx]?.focus();
+        } else if (isColour(event.key)) {
+          event.preventDefault();
+          select(event.key);
+          paint(x, y, event.key);
+        } else if (event.key === 'Delete' || event.key === 'Backspace') {
+          event.preventDefault();
+          paint(x, y, ' ');
+        }
+      });
+      return cell;
+    }));
+    board.replaceChildren(...cells.flat());
+    setTabStop(cells[0][0]);
+    reset(' ', '');
+  };
+}
+
+async function mount() {
+  const get = id => document.getElementById(id);
+  let riddles;
+  try {
+    riddles = await loadBook();
+  } catch {
+    get('load-status').textContent = 'The riddle book couldn’t load. Refresh to try again.';
+    return;
+  }
+  get('load-status').hidden = true;
+  const book = get('book');
+  const play = get('play');
+  const routeStatus = get('route-status');
+  const cards = riddles.map(card);
+  const startAnswer = editor(get);
+  let current;
+  get('riddle-list').replaceChildren(...cards.map(entry => entry.item));
+  get('book-count').textContent = `${riddles.length} ${riddles.length === 1 ? 'riddle' : 'riddles'}`;
+
+  function route() {
+    const previous = current;
+    const hash = window.location.hash === '#content' ? '' : window.location.hash;
+    current = riddles.find(entry => hash === `#${entry.id}`);
+    book.hidden = Boolean(current);
+    play.hidden = !current;
+    if (!current) {
+      document.title = 'Grid Riddles';
+      routeStatus.hidden = !hash;
+      routeStatus.textContent = hash ? 'That riddle isn’t in the book.' : '';
+      if (previous) cards[riddles.indexOf(previous)].link.focus();
+      return;
+    }
+    if (previous === current) return;
+    document.title = `${current.title} · Grid Riddles`;
+    get('riddle-title').textContent = current.title;
+    get('riddle-meta').textContent = `${byline(current)} · ${stats(current.stats)}`;
+    get('examples').replaceChildren(...current.examples.map(exampleCard));
+    get('test-input').replaceChildren(staticGrid(current.test, 'Test input'));
+    const next = get('next-riddle');
+    const nextIndex = (riddles.indexOf(current) + 1) % riddles.length;
+    next.hidden = riddles.length <= 1;
+    next.href = `#${riddles[nextIndex].id}`;
+    startAnswer(current.answer);
+    get('riddle-title').focus({ preventScroll: true });
+    get('book-link').scrollIntoView({ block: 'start' });
+  }
+
+  document.querySelector('.skip-link').addEventListener('click', event => {
+    event.preventDefault();
+    get('content').focus();
+  });
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+if (typeof document !== 'undefined') void mount();
