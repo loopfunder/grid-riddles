@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadProject, matchSlot, isProtected } from '../lib/common.mjs';
 import { makeItems } from '../make-items.mjs';
 import { makeRiddles, serialiseRiddle } from '../make-witnesses.mjs';
-import { checkAgainstBase } from '../riddle.mjs';
+import { checkAgainstBase, runRule } from '../riddle.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const dir = name => new URL(name, import.meta.url);
@@ -37,10 +37,21 @@ test('all 33 committed work item files match the deterministic generator', () =>
     assert.equal(file, JSON.stringify(item, null, 2) + '\n');
     for (const field of ['title', 'brief', 'acceptance', 'slot_path']) assert.ok(item[field].length);
     const tier = i < 13 ? 1 : i < 23 ? 2 : 3;
-    assert.deepEqual(item.spec, {
+    const {quality, ...base} = item.spec;
+    assert.deepEqual(base, {
       max_width: tier * 3 + 3, max_height: tier * 3 + 3, max_steps: 4 * tier, min_kinds: tier,
     });
-    assert.equal(item.points, tier * 10);
+    assert.equal(item.points, [1,3,6][tier - 1]);
+    const detail = item.detail;
+    assert.deepEqual(Object.keys(detail).sort(), ['effort','needs','preview','summary','tier']);
+    assert.equal(detail.tier, ['starter','standard','showcase'][tier-1]);
+    assert.ok(detail.summary.length >= 20 && detail.summary.length <= 600);
+    assert.deepEqual(Object.keys(detail.effort).sort(), ['minutes','model','why']);
+    assert.ok(Number.isInteger(detail.effort.minutes) && detail.effort.minutes >= 1 && detail.effort.minutes <= 600);
+    assert.ok(['light','standard','heavy'].includes(detail.effort.model) && detail.effort.why.length <= 200);
+    assert.ok(detail.needs.length >= 1 && detail.needs.length <= 8 && detail.needs.every(n => n.length <= 120));
+    assert.equal(detail.preview, 'thumbs/slot-' + item.item_id + '.svg');
+    assert.ok(quality.min_distance >= 12);
     assert.equal(item.check_kind, 'auto');
     assert.deepEqual(item.depends_on, []);
     assert.equal(item.slot_path, 'riddles/' + item.item_id + '.json');
@@ -56,7 +67,11 @@ test('the seeds and all 30 private witnesses pass and are different from each ot
     const name = item.item_id + '.json';
     const path = root + (i < 3 ? 'riddles/' : 'witnesses/') + name;
     const text = serialiseRiddle(generated[i]);
-    if (i < 3 || existsSync(dir(root + 'witnesses/'))) assert.equal(read(path), text);
+    if (i < 3) assert.equal(read(path), text);
+    const studies = JSON.parse(read(root + 'tools/slot-studies.json'));
+    const {input,output} = studies[item.item_id];
+    assert.deepEqual(runRule(input, generated[i].rule, item.spec), output);
+    assert.notDeepEqual(input, output);
     const verdict = checkAgainstBase(text, {
       expectedId: item.item_id,
       specsDir: fileURLToPath(dir(root + 'desk/items/')),
@@ -67,17 +82,17 @@ test('the seeds and all 30 private witnesses pass and are different from each ot
   });
 });
 
-test('the format example passes from the base files and the desk labels fit their fields', () => {
+test('the small format example falls below starter and the desk labels fit their fields', () => {
   const guide = read(root + 'docs/FORMAT.md');
   const text = guide.match(/```json\n([\s\S]+?)\n```/)?.[1];
   assert.ok(text);
   const result = checkAgainstBase(text, {
     specsDir: fileURLToPath(dir(root + 'desk/items/')),
     expectedId: 'q004',
-    existingDir: fileURLToPath(dir(root + 'riddles/')),
+
   });
-  assert.equal(result.ok, true, JSON.stringify(result.errors));
-  assert.deepEqual(result.answer, ['110110']);
+  assert.equal(result.ok, false);
+  assert.match(result.errors[0], /shortest side/);
   const words = JSON.parse(read(root + 'desk/words.json'));
   const { summary, ...labels } = words;
   assert.deepEqual(Object.keys(labels).sort(),

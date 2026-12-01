@@ -1,9 +1,9 @@
 {
   "item_id": "q033",
   "title": "Settle the repeated frame",
-  "brief": "A three-operation challenge. Try cropping, repeating and applying gravity. Let one example have a different repeating width. The suggested design is optional.",
-  "acceptance": "Add only riddles/q033.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 12 by 12, with 1 to 12 steps and at least 3 distinct operation kinds. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
-  "points": 30,
+  "brief": "Try cropping, repeating and applying gravity. Let one example have a different repeating width. Build a showcase lesson with at least 30 visible colour boundaries across the worked inputs.",
+  "acceptance": "Add only riddles/q033.json. Teach one rule in three worked pairs and give the player a fresh fourth input. Give each input two axes of at least 2 cells and at least 12 cells in total. Show at least 30 unlike horizontal or vertical neighbours across the three worked inputs. Use 3 or more essential operation kinds and demonstrate each step in at least 3 worked pairs. Stay within 12 × 12 throughout and use at most 12 steps. Vary the four input layouts by at least 16% even after turning or mirroring them. Reach at least 18% teaching-grid distance from every neighbour. Pass the base checker and all format checks.",
+  "points": 6,
   "slot_path": "riddles/q033.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -11,6 +11,33 @@
     "max_width": 12,
     "max_height": 12,
     "max_steps": 12,
-    "min_kinds": 3
+    "min_kinds": 3,
+    "quality": {
+      "min_side": 2,
+      "min_area": 12,
+      "min_edges": 30,
+      "min_variation": 16,
+      "min_demos": 3,
+      "min_distance": 18
+    }
+  },
+  "detail": {
+    "summary": "Try cropping, repeating and applying gravity. Let one example have a different repeating width. Unequal frame widths make the joins between settled copies visible.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 28,
+      "model": "heavy",
+      "why": "Arrange three interacting operations so all three examples need each step, then verify the held-out scene."
+    },
+    "preview": "thumbs/slot-q033.svg",
+    "needs": [
+      "Teach one rule in three worked pairs and give the player a fresh fourth input.",
+      "Give each input two axes of at least 2 cells and at least 12 cells in total.",
+      "Show at least 30 unlike horizontal or vertical neighbours across the three worked inputs.",
+      "Use 3 or more essential operation kinds and demonstrate each step in at least 3 worked pairs.",
+      "Stay within 12 × 12 throughout and use at most 12 steps.",
+      "Vary the four input layouts by at least 16% even after turning or mirroring them.",
+      "Reach at least 18% teaching-grid distance from every neighbour."
+    ]
   }
 }

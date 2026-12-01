@@ -6,7 +6,8 @@ of colour grids. Infer the transformation and paint the output for a fourth grid
 The book opens with three starter riddles and has thirty slots for contributions.
 Each pull request adds a single original riddle. The desk checker applies the
 declared rule to all four inputs, tests the worked examples for simple shortcuts,
-and compares them with the current book.
+and compares their layouts with the current book. Read the [quality guide](docs/QUALITY.md)
+for the three tiers, six worked studies and the exact admission limits.
 
 ## Play locally
 
@@ -30,6 +31,8 @@ The rule is hidden during play, and both contributions and derived answers are
 public data.
 
 ## Add a riddle
+
+**Your name beside a playable grid riddle.** Readers see your public handle next to the accepted riddle where they paint and check their answer. The credit stays with that riddle and appears on your contributor page.
 
 1. Open the [Grid Riddles desk](https://loopfunder.com/help-build/grid-riddles)
    and select an available slot. Read its limits in `desk/items/<id>.json`.

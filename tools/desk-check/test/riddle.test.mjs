@@ -11,11 +11,11 @@ const FINAL = fileURLToPath(new URL('../final.mjs', import.meta.url));
 const eligible = {
   id: 'q004', title: 'Double take',
   examples: [
-    { input: ['10'], output: ['1010'] },
-    { input: ['210'], output: ['210210'] },
-    { input: ['2', '0'], output: ['22', '00'] },
+    { input: ['10','02'], output: ['1010','0202'] },
+    { input: ['210','011'], output: ['210210','011011'] },
+    { input: ['12','00','20','22'], output: ['1212','0000','2020','2222'] },
   ],
-  test: ['110'], rule: [{ op: 'repeat', across: '2', down: '1' }],
+  test: ['110','020','220'], rule: [{ op: 'repeat', across: '2', down: '1' }],
 };
 
 function setup(t) {
@@ -26,7 +26,7 @@ function setup(t) {
   mkdirSync(base);
   mkdirSync(specs);
   const item = { item_id: 'q004', slot_path: 'riddles/q004.json', spec: {
-    max_width: 6, max_height: 6, max_steps: 4, min_kinds: 1,
+    max_width: 6, max_height: 6, max_steps: 4, min_kinds: 1, quality: {min_side: 1, min_area: 1, min_edges: 1, min_demos: 1, min_distance: 1, min_variation: 1},
   } };
   const itemFile = join(specs, 'q004.json');
   writeFileSync(itemFile, JSON.stringify(item));
@@ -49,7 +49,7 @@ test('gated add uses the base limits and both stages accept only valid content',
   const ctx = setup(t);
   const accepted = ctx.run();
   assert.equal(accepted.status, 0, accepted.stdout + accepted.stderr);
-  assert.match(accepted.stdout, /ACCEPTED: q004 \(up to 6 x 2, 1 rule step, 3 colours\)/);
+  assert.match(accepted.stdout, /ACCEPTED: q004 \(up to 6 x 4, 1 rule step, 3 colours\)/);
   assert.equal(ctx.verdict().stage, 'riddle');
   assert.equal(ctx.final().status, 0);
 

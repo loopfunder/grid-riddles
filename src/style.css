@@ -219,3 +219,11 @@ button { font: inherit; cursor: pointer; color: inherit; }
   .answer-scroll { overflow-x: auto; }
   .answer-grid { min-width: calc(24px * var(--w) + 2px); }
 }
+
+.card-art { display: block; padding: 0; min-height: 0; overflow: hidden; }
+.thumbnail { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.slot-card { overflow: hidden; }
+.slot-card .card-text { display: grid; gap: .6rem; padding-bottom: 1.25rem; }
+.slot-card summary { cursor: pointer; color: var(--violet); }
+.slot-card details ul { padding-left: 1.2rem; }
+#riddle-note { max-width: 62ch; margin-block: .8rem; }

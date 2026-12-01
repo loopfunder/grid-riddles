@@ -34,11 +34,11 @@ test('registry includes all playable fields and credits, but omits the rule', ()
   const good = {
     id: 'q001', title: 'Double take',
     examples: [
-      { input: ['10'], output: ['1010'] },
-      { input: ['210'], output: ['210210'] },
-      { input: ['2', '0'], output: ['22', '00'] },
+      { input: ['10','02'], output: ['1010','0202'] },
+      { input: ['210','011'], output: ['210210','011011'] },
+      { input: ['12','00','20','22'], output: ['1212','0000','2020','2222'] },
     ],
-    test: ['110'], rule: [{ op: 'repeat', across: '2', down: '1' }],
+    test: ['110','020','220'], rule: [{ op: 'repeat', across: '2', down: '1' }],
   };
   const entries = [
     { file: 'q002.json', text: '{bad json' },
@@ -46,13 +46,15 @@ test('registry includes all playable fields and credits, but omits the rule', ()
     { file: 'q003.json', text: JSON.stringify({ ...good, id: 'q003', test: ['0000'] }) },
   ];
   const { index, skipped } = buildRiddlesIndex(entries);
+  assert.equal(index.slots.length, 30);
   assert.deepEqual(index, {
+    slots: index.slots,
     version: 1,
     generated_by: 'tools/registry/build-riddles-index.mjs',
     riddles: [{
-      id: 'q001', title: good.title, author: 'alice',
-      examples: good.examples, test: good.test, answer: ['110110'],
-      stats: { width: 6, height: 2, steps: 1, colours: 3 },
+      id: 'q001', title: good.title, tier: 'starter', author: 'alice',
+      examples: good.examples, test: good.test, answer: ['110110','020020','220220'],
+      stats: { width: 6, height: 4, steps: 1, colours: 3 },
     }],
   });
   assert.deepEqual(skipped.map(s => s.file), ['q002.json', 'q003.json']);

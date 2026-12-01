@@ -5,7 +5,7 @@ Write one UTF-8 JSON file at the `slot_path` in your work item, such as
 The three worked examples teach a transformation. Players use it to paint the
 answer to a fourth input.
 
-## Complete example
+## A small format illustration
 
 ```json
 {
@@ -22,7 +22,7 @@ answer to a fourth input.
 ```
 
 The checker derives the test output `["110110"]`. The player sees the worked
-examples and test input, plus the dimensions of the answer.
+examples and test input, plus the dimensions of the answer. The one-dimensional inputs make this illustration too small for admission. The [quality guide](QUALITY.md) includes a passing file for each tier.
 
 ## File fields
 
@@ -42,7 +42,7 @@ Every digit, including `0`, is an ordinary colour. Only gravity gives its
 specified background digit a special meaning.
 
 The file is at most 4,096 bytes. JSON permits ordinary whitespace between
-tokens. A byte-order mark, invalid UTF-8, NUL bytes, duplicate keys (including
+JSON elements. A byte-order mark, invalid UTF-8, NUL bytes, duplicate keys (including
 escaped spellings of the same key), the keys `__proto__`, `prototype` and
 `constructor`, and more than five levels of JSON containers are rejected.
 
@@ -76,9 +76,9 @@ The language has no branching, loops or external references.
 
    | Items | Points | Max width and height | Max steps | Min operation kinds |
    | --- | --- | --- | --- | --- |
-   | `q004`–`q013` | 10 | 6 | 4 | 1 |
-   | `q014`–`q023` | 20 | 9 | 8 | 2 |
-   | `q024`–`q033` | 30 | 12 | 12 | 3 |
+   | `q004`–`q013` | 1 | 6 | 4 | 1 |
+   | `q014`–`q023` | 3 | 9 | 8 | 2 |
+   | `q024`–`q033` | 6 | 12 | 12 | 3 |
 
 4. A simple explanation must fail on at least one worked example. The checker
    tries identity, every turn and mirror, and each of those followed by a
@@ -107,7 +107,7 @@ The language has no branching, loops or external references.
    written rule are ignored for this comparison. A rewritten rule or a fresh
    test cannot be used to recycle the same teaching set. A crop or shift,
    separate orientations or colour maps per grid, and small edits are
-   outside this exact equivalence.
+   outside this exact equivalence. The additional distance check compares colour boundaries even after small edits.
 7. Work is bounded by the file, grid, step and slot limits and by 4,000,000
    deterministic work units for the grid operations and copy comparison.
    A check that exhausts that budget rejects with “too large to verify.”
@@ -121,8 +121,7 @@ node tools/desk-check/local.mjs riddles/q004.json
 ```
 
 The checker reads the work item and other riddles from the current local
-checkout. In CI those paths come from the base branch. An accepted file prints
-`ACCEPTED: q004 (up to 6 x 2, 1 rule step, 3 colours)` for the example above.
+checkout. In CI those paths come from the base branch. An accepted file prints an `ACCEPTED` line with its ID, dimensions, steps and colours.
 The size is the maximum width and maximum height across the displayed grids.
 A rejected file prints the first issue and exits with a nonzero status.
 

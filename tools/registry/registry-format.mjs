@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { makeThumbs } from '../make-thumbs.mjs';
 import { credit, addedCredit } from './history.mjs';
 import { loadProject } from '../desk-check/lib/common.mjs';
 // Builds riddles/index.json from the riddle files and the git history. The file
@@ -35,11 +36,12 @@ export function authorFrom(record) {
 // The registry has the exact derived answer used by the browser. The rule is
 // absent from the registry and the player does not display the answer.
 export function buildRiddlesIndex(entries, specsDir = join(ROOT, 'desk', 'items')) {
+  const items = readdirSync(specsDir).sort().map(file => JSON.parse(readFileSync(join(specsDir, file), 'utf8')));
   const riddles = [];
   const skipped = [];
   for (const entry of [...entries].sort((a, b) => a.file.localeCompare(b.file))) {
     const id = basename(entry.file, '.json');
-    const result = checkAgainstBase(entry.text, { specsDir, expectedId: id });
+    const result = checkAgainstBase(entry.text, { specsDir, expectedId: id, catalogue: true });
     if (!result.ok) {
       skipped.push({ file: entry.file, reason: result.errors[0] });
       continue;
@@ -47,11 +49,15 @@ export function buildRiddlesIndex(entries, specsDir = join(ROOT, 'desk', 'items'
     const { title, examples, test } = result.riddle;
     const seed = ['q001', 'q002', 'q003'].includes(id);
     riddles.push({
-      id, title, author: authorFrom(entry) ?? (seed ? 'Grid Riddles editors' : 'Unknown'),
+      id, title, tier: items.find(item => item.item_id === id).detail.tier, author: authorFrom(entry) ?? (seed ? 'Grid Riddles editors' : 'Unknown'),
       examples, test, answer: result.answer, stats: result.stats,
     });
   }
-  return { index: { version: 1, generated_by: 'tools/registry/build-riddles-index.mjs', riddles }, skipped };
+  const filled = new Set(riddles.map(entry => entry.id));
+  const slots = items
+    .filter(item => !filled.has(item.item_id) && !['q001','q002','q003'].includes(item.item_id))
+    .map(({item_id: id, title, detail}) => ({id, title, detail}));
+  return { index: { slots, version: 1, generated_by: 'tools/registry/build-riddles-index.mjs', riddles }, skipped };
 }
 
 export function serialize(index) {
@@ -75,6 +81,7 @@ export function main() {
     process.exitCode = 1;
     return;
   }
+  makeThumbs({check: process.argv.includes('--check')});
   const next = serialize(index);
   const target = join(dir, 'index.json');
   let prev = '';

@@ -3,6 +3,8 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { boundaries, gridDistance, profile, teachingDistance } from './lib/teaching-distance.mjs';
 import { parseArgs } from 'node:util';
 import { decodeUtf8, FileLimitError, readBoundedFile, finish, safeText, summary } from './lib/common.mjs';
 import { parseStrictJson } from './lib/strict-json.mjs';
@@ -41,7 +43,12 @@ function workBudget(max = LIMITS.work) {
 }
 
 function validateSpec(spec) {
-  if (!exact(spec, SPEC_KEYS) || !integer(spec.max_width, 1, LIMITS.grid)
+  const limits = { min_side: 12, min_area: 144, min_edges: 792, min_demos: 3, min_distance: 100, min_variation: 100 };
+  if (spec?.quality !== undefined && (!exact(spec.quality, Object.keys(limits))
+      || Object.entries(limits).some(([key, cap]) => !integer(spec.quality[key], 1, cap)))) {
+    reject('missing or invalid base quality limits');
+  }
+  if (!exact(spec, spec?.quality === undefined ? SPEC_KEYS : [...SPEC_KEYS, 'quality']) || !integer(spec.max_width, 1, LIMITS.grid)
       || !integer(spec.max_height, 1, LIMITS.grid) || !integer(spec.max_steps, 1, LIMITS.steps)
       || !integer(spec.min_kinds, 1, Math.min(Object.keys(OPERATIONS).length, spec.max_steps))) {
     reject('missing or invalid base item spec; ask the desk to fix the item limits');
@@ -382,12 +389,65 @@ function rejectCopy(key, existing, charge) {
   if (same) reject(`this riddle copies the examples in riddles/${same.name}; create different examples`);
 }
 
+function minimum(value, limit, label) {
+  if (value < limit) reject(`${label}: ${value}, this slot needs at least ${limit} (add ${limit - value})`);
+}
+
+function verifyQuality(riddle, spec, charge) {
+  const { quality } = spec;
+  if (!quality) return;
+  const { examples, rule } = riddle;
+  const inputs = [...examples.map(pair => pair.input), riddle.test];
+  for (const [i, grid] of inputs.entries()) {
+    minimum(Math.min(grid.length, grid[0].length), quality.min_side, `input ${i + 1} shortest side`);
+    minimum(area(grid), quality.min_area, `input ${i + 1} cells`);
+  }
+  const layouts = inputs.map(boundaries);
+  for (let i = 1; i < inputs.length; i++) {
+    const views = ORIENTATIONS.map(kind => boundaries(orient(inputs[i], kind)));
+    for (let j = 0; j < i; j++) {
+      const distance = 100 * Math.min(...views.map(view => gridDistance(view, layouts[j])));
+      if (distance + 1e-9 < quality.min_variation) {
+        reject(`layout distance for inputs ${j+1} and ${i+1}: ${distance.toFixed(2)}%, this slot needs at least ${quality.min_variation}%`);
+      }
+    }
+  }
+  let edges = 0;
+  for (const {input} of examples) {
+    charge(2 * area(input));
+    input.forEach((row, y) => [...row].forEach((c, x) => {
+      if (x && row[x - 1] !== c) edges++;
+      if (y && input[y - 1][x] !== c) edges++;
+    }));
+  }
+  minimum(edges, quality.min_edges, 'worked input colour boundaries');
+  rule.forEach((step, i) => {
+    const without = rule.filter((_, j) => i !== j);
+    const demos = examples.filter(({ input, output }) => !matches(input, without, output, spec, charge)).length;
+    minimum(demos, quality.min_demos, `worked pairs demonstrating step ${i + 1} (${step.op})`);
+  });
+}
+
+function compareLessons(riddle, existing, quality) {
+  if (!quality || !existing.length) return;
+  const views = ORIENTATIONS.map(kind => profile(riddle.examples, grid => orient(grid, kind)));
+  for (const entry of existing) {
+    const distance = teachingDistance(views, entry.profile, PERMUTATIONS);
+    const required = Math.max(quality.min_distance, entry.minDistance ?? 0);
+    if (distance + 1e-9 < required) {
+      reject(`teaching grids are ${distance.toFixed(2)}% distant from riddles/${entry.name}; this slot needs at least ${required}%. Change the clue layouts`);
+    }
+  }
+}
+
 function judgement(text, { expectedId, spec, existing = [], charge }) {
   validateSpec(spec);
   const riddle = parseRiddle(text, expectedId, spec);
   const answer = verify(riddle, spec, charge);
   const key = canonicalExamples(riddle.examples, charge);
   rejectCopy(key, existing, charge);
+  verifyQuality(riddle, spec, charge);
+  compareLessons(riddle, existing, spec.quality);
   const grids = [...riddle.examples.flatMap(pair => [pair.input, pair.output]), riddle.test, answer];
   const colours = new Set();
   for (const grid of grids) {
@@ -395,7 +455,7 @@ function judgement(text, { expectedId, spec, existing = [], charge }) {
     for (const row of grid) for (const c of row) colours.add(c);
   }
   return {
-    ok: true, errors: [], riddle, answer, key,
+    ok: true, errors: [], riddle, answer, key, profile: profile(riddle.examples),
     stats: {
       width: Math.max(...grids.map(grid => grid[0].length)),
       height: Math.max(...grids.map(grid => grid.length)),
@@ -426,6 +486,7 @@ export function loadSpec(dir, id) {
     reject(`cannot read base work item ${id}; check the item id or ask the desk to restore it`);
   }
   if (item?.item_id !== id || item.slot_path !== `riddles/${id}.json`) reject(`base work item ${id} does not match its slot`);
+  if (!item.spec?.quality) reject('missing base quality limits');
   validateSpec(item.spec);
   return item.spec;
 }
@@ -444,7 +505,7 @@ export function readSubmission(file) {
   return decoded.text;
 }
 
-function existingKeys(dir, { skipName, charge }) {
+function existingKeys(dir, { skipName, charge, specsDir }) {
   try {
     if (!statSync(dir).isDirectory()) reject('base riddle folder is not a directory');
   } catch {
@@ -472,17 +533,24 @@ function existingKeys(dir, { skipName, charge }) {
       if (!(e instanceof Rejection)) throw e;
       reject(`invalid base riddle ${name}; ask the desk to fix it`);
     }
-    existing.push({ name, key: canonicalExamples(riddle.examples, charge) });
+    existing.push({ name, minDistance: loadSpec(specsDir, id).quality.min_distance, profile: profile(riddle.examples), key: canonicalExamples(riddle.examples, charge) });
   }
   return existing;
 }
 
-export function checkAgainstBase(text, { specsDir, expectedId, existingDir, skipName }) {
+export function checkAgainstBase(text, { specsDir, expectedId, existingDir, skipName, catalogue = false }) {
   return verdict(() => {
-    const spec = loadSpec(specsDir, expectedId);
+    let spec = loadSpec(specsDir, expectedId);
+    if (catalogue) {
+      const legacy = JSON.parse(readFileSync(join(specsDir, '..', 'legacy.json'), 'utf8'));
+      if (legacy[expectedId] === createHash('sha256').update(text).digest('hex')) {
+        const {quality, ...original} = spec;
+        spec = original;
+      }
+    }
     const charge = workBudget();
-    const result = judgement(text, { expectedId, spec, charge });
-    if (existingDir) rejectCopy(result.key, existingKeys(existingDir, { skipName, charge }), charge);
+    const existing = existingDir ? existingKeys(existingDir, { skipName, charge, specsDir }) : [];
+    const result = judgement(text, { expectedId, spec, charge, existing });
     return result;
   });
 }

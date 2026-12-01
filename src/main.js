@@ -7,10 +7,10 @@ const isGrid = value => Array.isArray(value) && value.length >= 1 && value.lengt
 const inRange = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 const isId = id => typeof id === 'string' && id.length === 4 && /^q(?:00[1-9]|0[12][0-9]|03[0-3])$/.test(id);
 
-export async function loadBook(fetchBook = fetch) {
+async function loadCatalogue(fetchBook = fetch) {
   const response = await fetchBook('./riddles/index.json');
   if (!response.ok) throw Error('The book could not be loaded');
-  const { version, riddles } = await response.json();
+  const { version, riddles, slots = [] } = await response.json();
   if (version !== 1 || !Array.isArray(riddles) || riddles.length > 33) throw Error('Invalid riddle book');
   const ids = new Set();
   for (const entry of riddles) {
@@ -25,7 +25,11 @@ export async function loadBook(fetchBook = fetch) {
     }
     ids.add(entry.id);
   }
-  return riddles;
+  return { riddles, slots };
+}
+
+export async function loadBook(fetchBook = fetch) {
+  return (await loadCatalogue(fetchBook)).riddles;
 }
 
 export function scoreAnswer(painted, solution) {
@@ -112,8 +116,10 @@ function card(entry) {
   link.href = `#${entry.id}`;
   const art = el('div', 'card-art');
   art.setAttribute('aria-hidden', 'true');
-  art.append(staticGrid(entry.examples[0].input, '', true), el('span', 'preview-arrow', '→'),
-    staticGrid(entry.examples[0].output, '', true));
+  const image = el('img', 'thumbnail');
+  image.src = `thumbs/${entry.id}.svg`;
+  image.alt = '';
+  art.append(image);
   const text = el('div', 'card-text');
   text.append(el('span', 'eyebrow', `Plate ${entry.id.slice(1)}`), el('h3', null, entry.title), el('p', 'card-meta', byline(entry)));
   const facts = el('p', 'facts', pieceDetails(entry.stats).join('  ·  '));
@@ -121,6 +127,47 @@ function card(entry) {
   link.append(art, text);
   item.append(link, facts, share(entry));
   return { item, link };
+}
+
+function slotCard({id, title, detail}) {
+  const card = el('li', 'riddle-card slot-card');
+  const image = el('img', 'thumbnail');
+  image.src = detail.preview;
+  image.alt = `Sketch of the proposed teaching pair for ${title}`;
+  image.loading = 'lazy';
+  const body = el('div', 'card-text');
+  const requirements = el('details');
+  const list = el('ul');
+  list.append(...detail.needs.map(need => el('li', null, need)));
+  requirements.append(el('summary', null, 'What to make'), list, el('p', null, detail.effort.why));
+  const link = el('a', 'contribute', 'Add this piece with your own agent');
+  link.href = 'https://loopfunder.com/help-build/grid-riddles';
+  body.append(el('span', 'eyebrow', `${id.toUpperCase()} · ${detail.tier}`), el('h3', null, title),
+    el('p', null, detail.summary), el('p', 'card-meta', `About ${detail.effort.minutes} min · ${detail.effort.model} model`),
+    requirements, link);
+  card.append(image, body);
+  return card;
+}
+
+function readingNote({examples}) {
+  const sizes = examples.map(({input, output}) =>
+    `${input[0].length}×${input.length} → ${output[0].length}×${output.length}`);
+  const {input, output} = examples[0];
+  const before = input.join('');
+  const after = output.join('');
+  const introduced = [...new Set(after)].filter(c => !before.includes(c));
+  let clue;
+  if (introduced.length) {
+    clue = `Look for the new ${palette[introduced[0]].toLowerCase()} squares in the first output. Which input squares did they replace?`;
+  } else if (after.length < before.length) {
+    clue = `The first pair keeps ${after.length} of its ${before.length} squares. Look along the four edges to work out what was kept.`;
+  } else if (after.length > before.length) {
+    clue = `The first frame grows from ${before.length} to ${after.length} squares. Find a landmark you can recognise twice.`;
+  } else {
+    const changed = [...before].filter((colour, i) => colour !== after[i]).length;
+    clue = `In the first pair, ${changed} of ${before.length} positions change in reading order. Follow a colour that moves across a gap.`;
+  }
+  return `${clue} The three worked frames measure ${sizes.join(' / ')}.`;
 }
 
 function exampleCard({ input, output }, i) {
@@ -240,9 +287,9 @@ function editor(get) {
 
 async function mount() {
   const get = id => document.getElementById(id);
-  let riddles;
+  let riddles, slots;
   try {
-    riddles = await loadBook();
+    ({riddles, slots} = await loadCatalogue());
   } catch {
     const retry = el('button', 'copy-link', 'Try again');
     retry.addEventListener('click', () => location.reload());
@@ -260,7 +307,11 @@ async function mount() {
   get('riddle-list').replaceChildren(...cards.map(entry => entry.item));
   get('book-count').textContent = `${riddles.length} ${riddles.length === 1 ? 'riddle' : 'riddles'}`;
   get('empty-book').hidden = Boolean(riddles.length);
-  const featured = riddles[0];
+  get('slot-list').replaceChildren(...slots.map(slotCard));
+  get('slot-count').textContent = `${slots.length} open`;
+  const rank = {starter: 1, standard: 2, showcase: 3};
+  const featured = [...riddles].sort((a, b) =>
+    (rank[b.tier] ?? 0) - (rank[a.tier] ?? 0) || b.stats.steps - a.stats.steps)[0];
   get('cover-plate').hidden = !featured;
   if (featured) {
     const url = `#${featured.id}`;
@@ -303,7 +354,8 @@ async function mount() {
     document.title = `${current.title} · Grid Riddles`;
     get('riddle-title').textContent = current.title;
     get('play-id').textContent = `Riddle plate / ${current.id.slice(1)}`;
-    get('riddle-meta').textContent = [byline(current), ...pieceDetails(current.stats)].join(' · ');
+    get('riddle-meta').textContent = [byline(current), current.tier, ...pieceDetails(current.stats)].filter(Boolean).join(' · ');
+    get('riddle-note').textContent = readingNote(current);
     get('play-share').replaceChildren(share(current));
     get('examples').replaceChildren(...current.examples.map(exampleCard));
     get('test-input').replaceChildren(staticGrid(current.test, 'Test input'));

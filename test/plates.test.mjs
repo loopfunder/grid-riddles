@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {makeThumbs} from '../tools/make-thumbs.mjs';
+
+test('a slot sketch becomes the worked pair when filled and returns on reopening', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'riddle-plate-'));
+  t.after(() => rmSync(directory, {recursive:true, force:true}));
+  for (const dir of ['riddles','desk/items','tools']) mkdirSync(join(directory,dir),{recursive:true});
+  const item = readFileSync(new URL('../desk/items/q008.json',import.meta.url));
+  const piece = readFileSync(new URL('./fixtures/q008.json',import.meta.url));
+  writeFileSync(join(directory,'desk/items/q008.json'),item);
+  writeFileSync(join(directory,'tools/slot-studies.json'),JSON.stringify({q008:{input:['01'],output:['10']}}));
+  const preview = join(directory,'thumbs/slot-q008.svg');
+  makeThumbs({directory});
+  const sketch = readFileSync(preview,'utf8');
+  assert.match(sketch,/Q008 · STARTER/);
+  const path = join(directory,'riddles/q008.json');
+  writeFileSync(path,piece);
+  makeThumbs({directory});
+  makeThumbs({directory,check:true});
+  const accepted = join(directory,'thumbs/q008.svg');
+  assert.equal(readFileSync(preview,'utf8'),readFileSync(accepted,'utf8'));
+  assert.notEqual(readFileSync(preview,'utf8'),sketch);
+  rmSync(path);
+  makeThumbs({directory});
+  assert.equal(readFileSync(preview,'utf8'),sketch);
+  assert.equal(existsSync(accepted),false);
+});

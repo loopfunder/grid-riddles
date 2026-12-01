@@ -26,11 +26,11 @@ const GOOD_RIDDLE = {
   id: 'q002',
   title: 'Test riddle',
   examples: [
-    { input: ['10'], output: ['1010'] },
-    { input: ['210'], output: ['210210'] },
-    { input: ['2', '0'], output: ['22', '00'] },
+    { input: ['10','02'], output: ['1010','0202'] },
+    { input: ['210','011'], output: ['210210','011011'] },
+    { input: ['12','00','20','22'], output: ['1212','0000','2020','2222'] },
   ],
-  test: ['110'],
+  test: ['110','020','220'],
   rule: [{ op: 'repeat', across: '2', down: '1' }],
 };
 const BASE_RIDDLE = {
@@ -45,7 +45,7 @@ const BASE_RIDDLE = {
 };
 const Q002_ITEM = {
   item_id: 'q002', slot_path: 'riddles/q002.json',
-  spec: { max_width: 6, max_height: 6, max_steps: 4, min_kinds: 1 },
+  spec: { max_width: 6, max_height: 6, max_steps: 4, min_kinds: 1, quality: { min_side: 1, min_area: 1, min_edges: 1, min_demos: 1, min_distance: 1, min_variation: 1 } },
 };
 
 function makeRepo(prChange, proj = project) {
@@ -99,7 +99,7 @@ function runRest({ root, scratch }, gateStatus, { existing, specs } = {}) {
   for (const [name, text] of Object.entries(existing ?? { 'q001.json': JSON.stringify(BASE_RIDDLE) })) {
     writeFileSync(join(baseRiddles, name), text);
   }
-  for (const [name, text] of Object.entries(specs ?? { 'q002.json': JSON.stringify(Q002_ITEM) })) {
+  for (const [name, text] of Object.entries(specs ?? { 'q002.json': JSON.stringify(Q002_ITEM), 'q001.json': JSON.stringify({...Q002_ITEM, item_id:'q001', slot_path:'riddles/q001.json'}) })) {
     writeFileSync(join(baseSpecs, name), text);
   }
   const riddle =
@@ -290,7 +290,7 @@ test('real git: an ordinary added riddle passes end to end (gate, riddle check, 
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.riddle.status, 0, rest.riddle.stdout + rest.riddle.stderr);
-      assert.match(rest.riddle.stdout, /^ACCEPTED: q002 \(up to 6 x 2, 1 rule step, 3 colours\)$/m);
+      assert.match(rest.riddle.stdout, /^ACCEPTED: q002 \(up to 6 x 4, 1 rule step, 3 colours\)$/m);
       assert.equal(rest.final.status, 0, rest.final.stdout + rest.final.stderr);
       assert.match(rest.final.stdout, /^ACCEPTED: q002$/m);
       // and the title rule still applies

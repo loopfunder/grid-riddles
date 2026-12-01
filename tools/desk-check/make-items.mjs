@@ -43,22 +43,78 @@ const prompts = [
   ],
 ];
 
+const readingNotes = ['The echo introduces repetition without a change of scale.',
+  'This lesson gives readers a vertical counterpart to the horizontal echo.',
+  'The clues introduce the difference between a frame and its contents.',
+  'Readers can use the order of the beads to distinguish falling from sorting.',
+  'A sideways clue gives the book a packing puzzle that can be read line by line.',
+  'This plate introduces repetition along both axes at once.',
+  'Readers learn why interior cells belong in the answer even when they are not markers.',
+  'This lesson challenges the usual reading of an empty square.',
+  'Uneven columns distinguish an upward pull from simply turning the picture over.',
+  'A third copy makes a small motif legible as a repeating strip.',
+  'The narrow and wide frames help readers track a corner through a turn.',
+  'The unchanged anchors let readers separate copying from tinting.',
+  'Rows of settled tiles become evidence for which way the tray turned.',
+  'Readers must infer the repeating unit from a larger scene.',
+  'The seams between copies reveal when the packing happened.',
+  'A steady landmark lets readers follow a moving colour through the tint.',
+  'The case adds an interior movement puzzle to the framing lessons.',
+  'Readers can track one corner through both copies of the motif.',
+  'The marker positions give the book a second way to teach a rotated frame.',
+  'The distractor helps readers discover which colours now define the boundary.',
+  'The reader has to follow both a moving cell and a disappearing margin.',
+  'The lesson combines a geometric change with a separate colour clue.',
+  'The worked scenes teach readers to distinguish two plausible operation orders.',
+  'A moving landmark reveals how turning the tray changes the packing axis.',
+  'An off-centre feature lets the reader recognize the frame inside each copy.',
+  'The gaps show which cells became background before the copies appeared.',
+  'The repeated packed edge gives readers a way to reconstruct the earlier tilt.',
+  'Readers can use an off-centre landmark to test the handedness of the result.',
+  'The interior gaps help readers tell which edge received the last movement.',
+  'Unequal frame widths make the joins between settled copies visible.'];
+
 export function makeItems() {
-  const seeds = ['Corner posts', 'The settling tray', 'Postcard press'];
+  const seeds = [
+    ['Corner posts', 'Frame scattered markers with the tightest rectangle that contains them. The cropped scenes teach readers which interior colours survive.'],
+    ['The settling tray', 'Let beads fall into gaps in each column. The uneven stacks show how the book represents stable ordering.'],
+    ['Postcard press', 'Turn small asymmetric postcards before printing a second copy. The corners help readers distinguish rotation from reflection.'],
+  ];
   const entries = [
-    ...seeds.map(title => ({ title, brief: 'Starter riddle from the Grid Riddles editors.', tier: 1 })),
+    ...seeds.map(([title, brief]) => ({ title, brief, tier: 1 })),
     ...prompts.flatMap((tierPrompts, i) => tierPrompts.map(([title, brief]) => ({ title, brief, tier: i + 1 }))),
   ];
   return entries.map(({ title, brief, tier }, i) => {
     const itemId = slotId(i + 1);
     const size = 3 * tier + 3;
     const steps = 4 * tier;
-    const intro = ['A warm-up.', 'A two-operation challenge.', 'A three-operation challenge.'][tier - 1];
+    const level = ['starter', 'standard', 'showcase'][tier - 1];
+    const quality = {
+      min_side: 2, min_area: [4, 8, 12][tier - 1], min_edges: [8, 18, 30][tier - 1],
+      min_variation: [10, 14, 16][tier - 1], min_demos: [2, 2, 3][tier - 1], min_distance: [12, 15, 18][tier - 1],
+    };
+    const needs = [
+      `Teach one rule in three worked pairs and give the player a fresh fourth input.`,
+      `Give each input two axes of at least 2 cells and at least ${quality.min_area} cells in total.`,
+      `Show at least ${quality.min_edges} unlike horizontal or vertical neighbours across the three worked inputs.`,
+      `Use ${tier} or more essential operation kinds and demonstrate each step in at least ${quality.min_demos} worked pairs.`,
+      `Stay within ${size} × ${size} throughout and use at most ${steps} steps.`,
+      `Vary the four input layouts by at least ${quality.min_variation}% even after turning or mirroring them.`,
+      `Reach at least ${quality.min_distance}% teaching-grid distance from every neighbour.`,
+    ];
+    const minutes = [7, 16, 28][tier - 1];
+    const why = [
+      'Design four small grids and check that their landmarks make the change visible.',
+      'Choose clues that distinguish the combined operations and check the intermediate grids.',
+      'Arrange three interacting operations so all three examples need each step, then verify the held-out scene.',
+    ][tier - 1];
     return {
-      item_id: itemId, title, brief: `${intro} ${brief} The suggested design is optional.`,
-      acceptance: `Add only riddles/${itemId}.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits ${size} by ${size}, with 1 to ${steps} steps and at least ${tier} distinct operation ${tier === 1 ? 'kind' : 'kinds'}. Each step must matter. The base checker must accept it. See docs/FORMAT.md.`,
-      points: tier * 10, slot_path: `riddles/${itemId}.json`, check_kind: 'auto', depends_on: [],
-      spec: { max_width: size, max_height: size, max_steps: steps, min_kinds: tier },
+      item_id: itemId, title, brief: `${brief} Build a ${level} lesson with at least ${quality.min_edges} visible colour boundaries across the worked inputs.`,
+      acceptance: `Add only riddles/${itemId}.json. ${needs.join(' ')} Pass the base checker and all format checks.`,
+      points: [1, 3, 6][tier - 1], slot_path: `riddles/${itemId}.json`, check_kind: 'auto', depends_on: [],
+      spec: { max_width: size, max_height: size, max_steps: steps, min_kinds: tier, quality },
+      detail: { summary: i < 3 ? brief : `${brief} ${readingNotes[i - 3]}`, tier: level, effort: { minutes, model: ['light', 'standard', 'heavy'][tier - 1], why },
+        preview: `thumbs/slot-${itemId}.svg`, needs },
     };
   });
 }

@@ -29,6 +29,25 @@ const recipes = [
   [orient('half'), crop('2'), gravity('right')], [crop('1'), vertical, gravity('down')],
 ];
 
+// Designed lessons: vary gaps and order, pivot the frame, then remove distractors
+// before packing and tinting. The last scene of each is held out for the player.
+const studies = {
+  q008: [
+    ['0201','3000','0102'], ['0021','1200'], ['030','102','201','000'],
+    ['00120','30003','01201'],
+  ],
+  q014: [
+    ['00000','01020','03010','00000'], ['0210','0030','0010','0100'],
+    ['000000','012310','030000','000000'], ['00300','01000','00210','00000'],
+  ],
+  q024: [
+    ['400000','010020','003000','000210','000004'],
+    ['000000','012310','002000','000100','400004'],
+    ['040000','001030','002000','003010','020004','000000'],
+    ['000004','010020','002300','000010','004000'],
+  ],
+};
+
 function riddle(item, rule, inputs) {
   return {
     id: item.item_id, title: item.title,
@@ -65,9 +84,10 @@ export function makeRiddles() {
   const keys = [];
   const seeds = makeSeeds(items);
   for (const [i, data] of seeds.entries()) {
+    const item = items[i];
     const result = checkRiddle(JSON.stringify(data), { expectedId: data.id, spec: items[i].spec, existing: keys });
     if (!result.ok) throw new Error(`${data.id}: ${result.errors.join(' ')}`);
-    keys.push({ name: data.id + '.json', key: result.key });
+    keys.push({ name: data.id + '.json', key: result.key, profile: result.profile, minDistance: item.spec.quality.min_distance });
   }
 
   const witnesses = recipes.map((rule, i) => {
@@ -75,11 +95,19 @@ export function makeRiddles() {
     let state = Math.imul(i + 1, 0x90acbe7);
     const pick = n => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) >>> 12) % n;
     function draftGrid() {
-      const max = i === 9 ? 2 : i <= 9 ? 3 : 4;
+      const max = i === 9 ? 2 : i < 10 ? 3 : i < 20 ? 4 : 5;
       const width = 2 + pick(max - 1);
-      const height = 2 + pick(max - 1);
+      const height = i === 9 ? 2 + pick(4) : 2 + pick(max - 1);
       return Array.from({ length: height }, () => Array.from({ length: width }, () =>
         '000112233'[pick(9)]).join(''));
+    }
+    const study = studies[item.item_id];
+    if (study) {
+      const data = riddle(item, rule, study);
+      const result = checkRiddle(JSON.stringify(data), { spec: item.spec, existing: keys });
+      if (!result.ok) throw new Error(item.item_id + ': ' + result.errors);
+      keys.push({ name: data.id + '.json', key: result.key, profile: result.profile, minDistance: item.spec.quality.min_distance });
+      return data;
     }
     for (let attempt = 0; attempt < 2_000; attempt++) {
       let data;
@@ -90,7 +118,7 @@ export function makeRiddles() {
       }
       const result = checkRiddle(JSON.stringify(data), { expectedId: data.id, spec: item.spec, existing: keys });
       if (!result.ok) continue;
-      keys.push({ name: data.id + '.json', key: result.key });
+      keys.push({ name: data.id + '.json', key: result.key, profile: result.profile, minDistance: item.spec.quality.min_distance });
       return data;
     }
     throw new Error(`no witness found for ${item.item_id}`);
@@ -101,10 +129,8 @@ export function makeRiddles() {
 export const serialiseRiddle = data => JSON.stringify(data, null, 2) + '\n';
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { seeds, witnesses } = makeRiddles();
-  for (const [folder, entries] of [['riddles', seeds], ['witnesses', witnesses]]) {
-    const directory = new URL(`../../${folder}/`, import.meta.url);
-    mkdirSync(directory, { recursive: true });
-    for (const entry of entries) writeFileSync(new URL(entry.id + '.json', directory), serialiseRiddle(entry));
-  }
+  const { witnesses } = makeRiddles();
+  const directory = new URL('../../witnesses/', import.meta.url);
+  mkdirSync(directory, { recursive: true });
+  for (const entry of witnesses) writeFileSync(new URL(entry.id + '.json', directory), serialiseRiddle(entry));
 }

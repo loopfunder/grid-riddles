@@ -1,9 +1,9 @@
 {
   "item_id": "q004",
   "title": "Side by side",
-  "brief": "A warm-up. Try a horizontal echo. Use asymmetric motifs whose repeats are easy to count. The suggested design is optional.",
-  "acceptance": "Add only riddles/q004.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 6 by 6, with 1 to 4 steps and at least 1 distinct operation kind. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
-  "points": 10,
+  "brief": "Try a horizontal echo. Use asymmetric motifs whose repeats are easy to count. Build a starter lesson with at least 8 visible colour boundaries across the worked inputs.",
+  "acceptance": "Add only riddles/q004.json. Teach one rule in three worked pairs and give the player a fresh fourth input. Give each input two axes of at least 2 cells and at least 4 cells in total. Show at least 8 unlike horizontal or vertical neighbours across the three worked inputs. Use 1 or more essential operation kinds and demonstrate each step in at least 2 worked pairs. Stay within 6 × 6 throughout and use at most 4 steps. Vary the four input layouts by at least 10% even after turning or mirroring them. Reach at least 12% teaching-grid distance from every neighbour. Pass the base checker and all format checks.",
+  "points": 1,
   "slot_path": "riddles/q004.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -11,6 +11,33 @@
     "max_width": 6,
     "max_height": 6,
     "max_steps": 4,
-    "min_kinds": 1
+    "min_kinds": 1,
+    "quality": {
+      "min_side": 2,
+      "min_area": 4,
+      "min_edges": 8,
+      "min_variation": 10,
+      "min_demos": 2,
+      "min_distance": 12
+    }
+  },
+  "detail": {
+    "summary": "Try a horizontal echo. Use asymmetric motifs whose repeats are easy to count. The echo introduces repetition without a change of scale.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 7,
+      "model": "light",
+      "why": "Design four small grids and check that their landmarks make the change visible."
+    },
+    "preview": "thumbs/slot-q004.svg",
+    "needs": [
+      "Teach one rule in three worked pairs and give the player a fresh fourth input.",
+      "Give each input two axes of at least 2 cells and at least 4 cells in total.",
+      "Show at least 8 unlike horizontal or vertical neighbours across the three worked inputs.",
+      "Use 1 or more essential operation kinds and demonstrate each step in at least 2 worked pairs.",
+      "Stay within 6 × 6 throughout and use at most 4 steps.",
+      "Vary the four input layouts by at least 10% even after turning or mirroring them.",
+      "Reach at least 12% teaching-grid distance from every neighbour."
+    ]
   }
 }

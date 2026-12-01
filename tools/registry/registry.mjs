@@ -32,5 +32,5 @@ export async function runRegistry(build) {
   const project = loadProject(join(root, 'desk/project.json'));
   const config = readBaseJson(join(root, 'desk/kit.json'));
   const { runTemplateCheck: check } = await import('../desk-check/template-check.mjs');
-  return buildRegistry({ root, project, config, check, build });
+  return buildRegistry({ root, project, config, check: submission => check({ ...submission, catalogue: true }), build });
 }

@@ -1,9 +1,9 @@
 {
   "item_id": "q017",
   "title": "Frame and echo",
-  "brief": "A two-operation challenge. Try repeating a cropped region. Vary what the crop removes. The suggested design is optional.",
-  "acceptance": "Add only riddles/q017.json. Use three different worked examples and a fresh test input. Every grid and intermediate fits 9 by 9, with 1 to 8 steps and at least 2 distinct operation kinds. Each step must matter. The base checker must accept it. See docs/FORMAT.md.",
-  "points": 20,
+  "brief": "Try repeating a cropped region. Vary what the crop removes. Build a standard lesson with at least 18 visible colour boundaries across the worked inputs.",
+  "acceptance": "Add only riddles/q017.json. Teach one rule in three worked pairs and give the player a fresh fourth input. Give each input two axes of at least 2 cells and at least 8 cells in total. Show at least 18 unlike horizontal or vertical neighbours across the three worked inputs. Use 2 or more essential operation kinds and demonstrate each step in at least 2 worked pairs. Stay within 9 × 9 throughout and use at most 8 steps. Vary the four input layouts by at least 14% even after turning or mirroring them. Reach at least 15% teaching-grid distance from every neighbour. Pass the base checker and all format checks.",
+  "points": 3,
   "slot_path": "riddles/q017.json",
   "check_kind": "auto",
   "depends_on": [],
@@ -11,6 +11,33 @@
     "max_width": 9,
     "max_height": 9,
     "max_steps": 8,
-    "min_kinds": 2
+    "min_kinds": 2,
+    "quality": {
+      "min_side": 2,
+      "min_area": 8,
+      "min_edges": 18,
+      "min_variation": 14,
+      "min_demos": 2,
+      "min_distance": 15
+    }
+  },
+  "detail": {
+    "summary": "Try repeating a cropped region. Vary what the crop removes. Readers must infer the repeating unit from a larger scene.",
+    "tier": "standard",
+    "effort": {
+      "minutes": 16,
+      "model": "standard",
+      "why": "Choose clues that distinguish the combined operations and check the intermediate grids."
+    },
+    "preview": "thumbs/slot-q017.svg",
+    "needs": [
+      "Teach one rule in three worked pairs and give the player a fresh fourth input.",
+      "Give each input two axes of at least 2 cells and at least 8 cells in total.",
+      "Show at least 18 unlike horizontal or vertical neighbours across the three worked inputs.",
+      "Use 2 or more essential operation kinds and demonstrate each step in at least 2 worked pairs.",
+      "Stay within 9 × 9 throughout and use at most 8 steps.",
+      "Vary the four input layouts by at least 14% even after turning or mirroring them.",
+      "Reach at least 15% teaching-grid distance from every neighbour."
+    ]
   }
 }

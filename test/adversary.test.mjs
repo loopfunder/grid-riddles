@@ -385,9 +385,12 @@ test('grid and operation edges in successful full submissions', () => {
   }
 });
 
-test('all 144 joint seed symmetries with a global digit permutation and reordered pairs', () => {
+test('all 144 joint seed symmetries with a global digit permutation and reordered pairs', t => {
+  const corpus = mkdtempSync(join(tmpdir(), 'grid-seed-views-'));
+  t.after(() => rmSync(corpus, {recursive:true, force:true}));
   for (const id of ['q001', 'q002', 'q003']) {
     const seed = read('riddles/' + id + '.json');
+    writeFileSync(join(corpus, id + '.json'), JSON.stringify(seed));
     const original = seed.examples;
     const key = canonicalExamples(original);
     for (const kind of views) {
@@ -424,7 +427,7 @@ test('all 144 joint seed symmetries with a global digit permutation and reordere
           const actual = checkAgainstBase(JSON.stringify(disguised), {
             expectedId: 'q004',
             specsDir: fileURLToPath(new URL('../desk/items/', import.meta.url)),
-            existingDir: fileURLToPath(new URL('../riddles/', import.meta.url)),
+            existingDir: corpus,
           });
           assert.equal(actual.ok, false);
           assert.ok(actual.errors[0].includes('copies the examples in riddles/' + id), actual.errors[0]);
