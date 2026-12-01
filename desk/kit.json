@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "riddles",
+  "index": "riddles/index.json",
+  "checker": "riddle.mjs",
+  "stage": "riddle",
+  "registry": "build-riddles-index.mjs",
+  "seedIds": [
+    "q001",
+    "q002",
+    "q003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "riddles",
+    "LICENSE",
+    "LICENSE-RIDDLES",
+    "NOTICE"
+  ]
+}
