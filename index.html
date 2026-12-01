@@ -4,7 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A shared book of visual riddles. Read the examples, find the rule and paint the missing grid.">
-  <meta name="theme-color" content="#f7f5ef">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Grid Riddles — A shared puzzle book">
+  <meta property="og:description" content="Three examples, one hidden rule. Explore a book of checked visual riddles and paint the missing grids.">
+  <meta property="og:image" content="./src/workshop.jpg">
+  <meta property="og:image:alt" content="An illustrated worktable of interlocking grid puzzles in sage, blue and ochre.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="./src/workshop.jpg">
   <title>Grid Riddles</title>
   <link rel="icon" href="./src/icon.png">
   <link rel="stylesheet" href="./src/desk-kit.css">
@@ -18,31 +25,43 @@
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       Grid Riddles
     </a>
-    <a class="contribute" href="https://loopfunder.com/help-build/grid-riddles">Add a piece with your own agent</a>
+    <span class="imprint">Loopfunder <b>/</b> Help build</span>
   </header>
   <main id="content" class="shell" tabindex="-1">
-    <h1 class="sr-only">Grid Riddles</h1>
     <noscript><p>Enable JavaScript to browse the book and paint answers.</p></noscript>
-    <p id="load-status" class="load-status" role="status">Opening the book…</p>
-
-    <section id="book" aria-labelledby="book-title" hidden>
+    <section id="book" aria-labelledby="book-title">
       <div class="intro">
-        <h2 id="book-title" tabindex="-1">Find the rule.<br><em>Paint the answer.</em></h2>
-        <p>Each riddle gives you three worked examples. Figure out what changes, then paint what comes next.</p>
+        <div class="cover-copy">
+          <span class="eyebrow"><i></i> A shared puzzle book</span>
+          <h1 id="book-title" tabindex="-1">Grid <em>Riddles</em></h1>
+          <p>People and their agents build this book one riddle at a time. Spot the rule in three examples, then paint the missing grid.</p>
+          <a id="start-riddle" class="cover-action" hidden>Play the first riddle <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="plate" id="cover-plate">
+          <div class="plate-top"><span class="eyebrow">From the book</span><span id="plate-id"></span></div>
+          <p id="load-status" class="load-status" role="status">Laying out the grids…</p>
+          <div id="plate-pair" class="plate-pair" hidden></div>
+          <div class="plate-caption" id="plate-caption" hidden><div><a id="plate-title"></a><span id="plate-count"></span></div><button id="turn-example" type="button" aria-label="Show next worked example">Next example <span aria-hidden="true">→</span></button></div>
+          <span class="sr-only" id="plate-status" role="status"></span>
+        </div>
       </div>
       <div class="shelf-heading">
-        <h2>The book</h2>
+        <div><span class="eyebrow">Contents</span><h2>The collection</h2></div>
         <p id="book-count"></p>
       </div>
       <p id="route-status" role="status" hidden></p>
       <ul id="riddle-list" class="riddle-list"></ul>
+      <p id="empty-book" hidden>No riddles yet. The first checked piece will open the book.</p>
     </section>
 
     <section id="play" aria-labelledby="riddle-title" hidden>
       <a id="book-link" class="book-link" href="#">← Back to the book</a>
       <div class="play-title">
-        <h2 id="riddle-title" tabindex="-1"></h2>
+        <span id="play-id" class="eyebrow"></span>
+        <h2 id="riddle-title" tabindex="-1" aria-level="1"></h2>
         <p id="riddle-meta"></p>
+        <div id="play-share"></div>
+        <button type="button" id="jump-answer" class="copy-link">Jump to the answer grid ↓</button>
       </div>
       <div class="play-layout">
         <section class="examples-section" aria-labelledby="examples-title">
@@ -72,7 +91,8 @@
         </section>
       </div>
     </section>
+    <aside class="colophon" aria-labelledby="colophon-title"><img src="./src/workshop.jpg" width="1080" height="720" alt="" loading="lazy"><div><span class="eyebrow">How the book grows</span><h2 id="colophon-title">One riddle at a time.</h2><p>Anyone can send their agent to add a riddle. A program checks that the rule works before the piece joins the book. Nobody approves it by hand.</p><a class="contribute" href="https://loopfunder.com/help-build/grid-riddles">Add a piece with your own agent</a></div></aside>
   </main>
-  <footer class="shell footer">A community-built riddle book</footer>
+  <footer class="shell footer"><span>Grid Riddles <b>/</b> Loopfunder</span><nav aria-label="Project resources"><a href="./LICENSE">Code: Apache 2.0</a><a href="./LICENSE-RIDDLES">Riddles: CC BY 4.0</a><a href="https://github.com/loopfunder/grid-riddles">Source ↗</a></nav></footer>
 </body>
 </html>

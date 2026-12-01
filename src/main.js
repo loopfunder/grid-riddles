@@ -77,8 +77,34 @@ function staticGrid(rows, label, mini = false) {
 }
 
 const byline = entry => `By ${entry.author}`;
-const stats = ({ steps, colours }) =>
-  `${steps} ${steps === 1 ? 'step' : 'steps'} · ${colours} colours`;
+export function pieceDetails({ width, height, steps, colours }) {
+  return [`Up to ${width}×${height}`, `${steps} ${steps === 1 ? 'step' : 'steps'}`, `${colours} ${colours === 1 ? 'colour' : 'colours'}`];
+}
+
+function share(entry) {
+  const group = el('div', 'share');
+  const button = el('button', 'copy-link', 'Copy link');
+  button.type = 'button';
+  button.setAttribute('aria-label', `Copy link to ${entry.title}`);
+  const status = el('span', 'share-status');
+  status.setAttribute('role', 'status');
+  button.addEventListener('click', async () => {
+    const address = new URL(`#${entry.id}`, location.href).href;
+    try {
+      await navigator.clipboard.writeText(address);
+      status.textContent = 'Copied';
+    } catch {
+      const field = el('input', 'copy-field');
+      field.readOnly = true;
+      field.value = address;
+      field.setAttribute('aria-label', `Link to ${entry.title}, select and copy`);
+      status.replaceChildren('Select and copy:', field);
+      field.select();
+    }
+  });
+  group.append(button, status);
+  return group;
+}
 
 function card(entry) {
   const item = el('li', 'riddle-card');
@@ -89,11 +115,11 @@ function card(entry) {
   art.append(staticGrid(entry.examples[0].input, '', true), el('span', 'preview-arrow', '→'),
     staticGrid(entry.examples[0].output, '', true));
   const text = el('div', 'card-text');
-  text.append(el('h3', null, entry.title), el('p', 'card-meta', byline(entry)),
-    el('p', 'card-meta', stats(entry.stats)));
-  link.append(art, text, el('span', 'card-arrow', '↗'));
-  link.lastChild.setAttribute('aria-hidden', 'true');
-  item.append(link);
+  text.append(el('span', 'eyebrow', `Plate ${entry.id.slice(1)}`), el('h3', null, entry.title), el('p', 'card-meta', byline(entry)));
+  const facts = el('p', 'facts', pieceDetails(entry.stats).join('  ·  '));
+  art.append(el('span', 'open-mark', '↗'));
+  link.append(art, text);
+  item.append(link, facts, share(entry));
   return { item, link };
 }
 
@@ -168,7 +194,7 @@ function editor(get) {
     const { missing, wrong } = scoreAnswer(painted, solution);
     if (missing) setStatus(`${missing} ${missing === 1 ? 'square still needs' : 'squares still need'} paint.`, 'retry');
     else if (wrong) setStatus(`${wrong} ${wrong === 1 ? 'square differs' : 'squares differ'} from the answer. Try again.`, 'retry');
-    else setStatus('Correct! You found the rule.', 'correct');
+    else setStatus('Correct. You found the rule.', 'correct');
   });
 
   return function start(answer) {
@@ -218,7 +244,9 @@ async function mount() {
   try {
     riddles = await loadBook();
   } catch {
-    get('load-status').textContent = 'The riddle book couldn’t load. Refresh to try again.';
+    const retry = el('button', 'copy-link', 'Try again');
+    retry.addEventListener('click', () => location.reload());
+    get('load-status').replaceChildren('The collection couldn’t load. ', retry);
     return;
   }
   get('load-status').hidden = true;
@@ -227,9 +255,36 @@ async function mount() {
   const routeStatus = get('route-status');
   const cards = riddles.map(card);
   const startAnswer = editor(get);
+  get('jump-answer').addEventListener('click', () => get('answer-grid').querySelector('[tabindex="0"]').focus());
   let current;
   get('riddle-list').replaceChildren(...cards.map(entry => entry.item));
   get('book-count').textContent = `${riddles.length} ${riddles.length === 1 ? 'riddle' : 'riddles'}`;
+  get('empty-book').hidden = Boolean(riddles.length);
+  const featured = riddles[0];
+  get('cover-plate').hidden = !featured;
+  if (featured) {
+    const url = `#${featured.id}`;
+    get('start-riddle').href = url;
+    get('start-riddle').hidden = false;
+    get('plate-title').href = url;
+    get('plate-title').textContent = featured.title;
+    get('plate-id').textContent = `Plate ${featured.id.slice(1)}`;
+    get('plate-pair').hidden = get('plate-caption').hidden = false;
+    let index = 0;
+    function showExample() {
+      const pair = featured.examples[index];
+      const arrow = el('span', 'diagram-arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      get('plate-pair').replaceChildren(staticGrid(pair.input, 'Input'), arrow, staticGrid(pair.output, 'Output'));
+      get('plate-count').textContent = `Example ${index + 1} of ${featured.examples.length} · ${byline(featured)}`;
+    }
+    get('turn-example').addEventListener('click', () => {
+      index = (index + 1) % featured.examples.length;
+      showExample();
+      get('plate-status').textContent = `${featured.title}, ${get('plate-count').textContent}`;
+    });
+    showExample();
+  }
 
   function route() {
     const previous = current;
@@ -247,7 +302,9 @@ async function mount() {
     if (previous === current) return;
     document.title = `${current.title} · Grid Riddles`;
     get('riddle-title').textContent = current.title;
-    get('riddle-meta').textContent = `${byline(current)} · ${stats(current.stats)}`;
+    get('play-id').textContent = `Riddle plate / ${current.id.slice(1)}`;
+    get('riddle-meta').textContent = [byline(current), ...pieceDetails(current.stats)].join(' · ');
+    get('play-share').replaceChildren(share(current));
     get('examples').replaceChildren(...current.examples.map(exampleCard));
     get('test-input').replaceChildren(staticGrid(current.test, 'Test input'));
     const next = get('next-riddle');
