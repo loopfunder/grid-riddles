@@ -9,6 +9,7 @@ import { readBoundedFile } from '../tools/desk-check/lib/common.mjs';
 import { parseStrictJson } from '../tools/desk-check/lib/strict-json.mjs';
 import { evaluateGate } from '../tools/desk-check/gate.mjs';
 import { canonicalExamples, checkAgainstBase, checkRiddle, runRule } from '../tools/desk-check/riddle.mjs';
+import { adversaryDesigns, sizeStudyDesigns } from '../tools/desk-check/fixture-studies.mjs';
 
 const views = ['none', 'cw', 'half', 'ccw', 'lr', 'tb', 'diag', 'anti'];
 const tiers = [1, 2, 3].map((n) => ({
@@ -190,6 +191,8 @@ test('independent complete verdict and answer on 1200 deterministic generated ri
   };
   const base = [1, 2, 3].map((n) => read('riddles/q00' + n + '.json').examples);
   const counts = { accepted: 0, rejected: 0 };
+  // These cases are published studies; the checker's reference copy must match them.
+  const designs = adversaryDesigns();
   for (let i = 0; i < 1200; i++) {
     const rot = { op: 'orient', kind: views[1 + pick(7)] };
     const pack = { ...gravity, toward: ['left', 'up', 'right', 'down'][pick(4)] };
@@ -218,6 +221,7 @@ test('independent complete verdict and answer on 1200 deterministic generated ri
       return { input, output: interpret(input, rule, spec) ?? ['0'] };
     });
     const data = { id: 'q004', title: 'Reference', examples, test: grid(), rule };
+    assert.deepEqual(designs[i], { case: i, rule, tier: tiers.indexOf(spec), inputs: examples.map(e => e.input), test: data.test });
     if (i % 11 === 0) examples[1].output = ['9'];
     if (i % 13 === 0) data.test = examples[0].input;
     const corpus = i % 17 === 0 ? [...base, examples.toReversed()] : base;
@@ -465,8 +469,11 @@ test('honest work at each tier maximum and a 32-slot base under the 20 second de
   mkdirSync(corpus);
   const keys = new Set();
   let candidate;
+  // These size studies are published; the checker's reference copy must match them.
+  const designs = sizeStudyDesigns(fileURLToPath(new URL('../desk/items/', import.meta.url)));
   for (let n = 1; n <= 33; n++) {
     const data = largeRiddle(n);
+    assert.deepEqual(designs[n - 1], { id: data.id, rule: data.rule, inputs: [...data.examples.map(e => e.input), data.test] });
     const spec = read('desk/items/' + data.id + '.json').spec;
     const text = JSON.stringify(data).padEnd(4096);
     assert.equal(Buffer.byteLength(text), 4096);

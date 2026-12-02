@@ -1,0 +1,1833 @@
+{
+ "about": "Published riddles that no current file or generator reproduces: the outputs of make-witnesses.mjs as it stood at 03a94d7 (unchanged at ea8e2d9) and the worked example published in tools/desk-check/test/riddle.test.mjs and gate-git.test.mjs from 06965eb to 9ab011e (the tests now use a one-row variant that no real slot admits). Recorded as data so the checker never runs historical code. Copies of these are refused like any published study.",
+ "studies": [
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q005",
+   "riddle": {
+    "id": "q005",
+    "title": "Stacked tiles",
+    "examples": [
+     {
+      "input": [
+       "301",
+       "021"
+      ],
+      "output": [
+       "301",
+       "021",
+       "301",
+       "021"
+      ]
+     },
+     {
+      "input": [
+       "120",
+       "231"
+      ],
+      "output": [
+       "120",
+       "231",
+       "120",
+       "231"
+      ]
+     },
+     {
+      "input": [
+       "202",
+       "212"
+      ],
+      "output": [
+       "202",
+       "212",
+       "202",
+       "212"
+      ]
+     }
+    ],
+    "test": [
+     "20",
+     "10",
+     "03"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "1",
+      "down": "2"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q006",
+   "riddle": {
+    "id": "q006",
+    "title": "Find the frame",
+    "examples": [
+     {
+      "input": [
+       "121",
+       "100"
+      ],
+      "output": [
+       "121",
+       "100"
+      ]
+     },
+     {
+      "input": [
+       "10",
+       "23",
+       "03"
+      ],
+      "output": [
+       "1"
+      ]
+     },
+     {
+      "input": [
+       "23",
+       "13",
+       "00"
+      ],
+      "output": [
+       "1"
+      ]
+     }
+    ],
+    "test": [
+     "030",
+     "132"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "1"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q007",
+   "riddle": {
+    "id": "q007",
+    "title": "Falling beads",
+    "examples": [
+     {
+      "input": [
+       "23",
+       "32"
+      ],
+      "output": [
+       "23",
+       "32"
+      ]
+     },
+     {
+      "input": [
+       "031",
+       "000"
+      ],
+      "output": [
+       "000",
+       "031"
+      ]
+     },
+     {
+      "input": [
+       "30",
+       "22",
+       "22"
+      ],
+      "output": [
+       "30",
+       "22",
+       "22"
+      ]
+     }
+    ],
+    "test": [
+     "120",
+     "221",
+     "030"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "down",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q008",
+   "riddle": {
+    "id": "q008",
+    "title": "Against one wall",
+    "examples": [
+     {
+      "input": [
+       "03",
+       "03",
+       "10"
+      ],
+      "output": [
+       "30",
+       "30",
+       "10"
+      ]
+     },
+     {
+      "input": [
+       "101",
+       "113"
+      ],
+      "output": [
+       "110",
+       "113"
+      ]
+     },
+     {
+      "input": [
+       "02",
+       "01",
+       "30"
+      ],
+      "output": [
+       "20",
+       "10",
+       "30"
+      ]
+     }
+    ],
+    "test": [
+     "31",
+     "02",
+     "10"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "left",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q009",
+   "riddle": {
+    "id": "q009",
+    "title": "A square of echoes",
+    "examples": [
+     {
+      "input": [
+       "30",
+       "00"
+      ],
+      "output": [
+       "3030",
+       "0000",
+       "3030",
+       "0000"
+      ]
+     },
+     {
+      "input": [
+       "31",
+       "20",
+       "11"
+      ],
+      "output": [
+       "3131",
+       "2020",
+       "1111",
+       "3131",
+       "2020",
+       "1111"
+      ]
+     },
+     {
+      "input": [
+       "02",
+       "10",
+       "00"
+      ],
+      "output": [
+       "0202",
+       "1010",
+       "0000",
+       "0202",
+       "1010",
+       "0000"
+      ]
+     }
+    ],
+    "test": [
+     "110",
+     "321"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "2"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q010",
+   "riddle": {
+    "id": "q010",
+    "title": "Tight margins",
+    "examples": [
+     {
+      "input": [
+       "000",
+       "332",
+       "321"
+      ],
+      "output": [
+       "32",
+       "21"
+      ]
+     },
+     {
+      "input": [
+       "00",
+       "12"
+      ],
+      "output": [
+       "2"
+      ]
+     },
+     {
+      "input": [
+       "21",
+       "20"
+      ],
+      "output": [
+       "2",
+       "2"
+      ]
+     }
+    ],
+    "test": [
+     "03",
+     "32"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "2"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q011",
+   "riddle": {
+    "id": "q011",
+    "title": "A different background",
+    "examples": [
+     {
+      "input": [
+       "200",
+       "000"
+      ],
+      "output": [
+       "200",
+       "000"
+      ]
+     },
+     {
+      "input": [
+       "120",
+       "012"
+      ],
+      "output": [
+       "120",
+       "102"
+      ]
+     },
+     {
+      "input": [
+       "123",
+       "103"
+      ],
+      "output": [
+       "123",
+       "103"
+      ]
+     }
+    ],
+    "test": [
+     "333",
+     "321"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "right",
+      "background": "1"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q012",
+   "riddle": {
+    "id": "q012",
+    "title": "Floating tiles",
+    "examples": [
+     {
+      "input": [
+       "220",
+       "130"
+      ],
+      "output": [
+       "220",
+       "130"
+      ]
+     },
+     {
+      "input": [
+       "010",
+       "011",
+       "101"
+      ],
+      "output": [
+       "111",
+       "011",
+       "000"
+      ]
+     },
+     {
+      "input": [
+       "12",
+       "30"
+      ],
+      "output": [
+       "12",
+       "30"
+      ]
+     }
+    ],
+    "test": [
+     "00",
+     "30"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "up",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q013",
+   "riddle": {
+    "id": "q013",
+    "title": "A triple echo",
+    "examples": [
+     {
+      "input": [
+       "33",
+       "22"
+      ],
+      "output": [
+       "333333",
+       "222222"
+      ]
+     },
+     {
+      "input": [
+       "03",
+       "12"
+      ],
+      "output": [
+       "030303",
+       "121212"
+      ]
+     },
+     {
+      "input": [
+       "03",
+       "00"
+      ],
+      "output": [
+       "030303",
+       "000000"
+      ]
+     }
+    ],
+    "test": [
+     "33",
+     "33"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "3",
+      "down": "1"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q014",
+   "riddle": {
+    "id": "q014",
+    "title": "Frame and turn",
+    "examples": [
+     {
+      "input": [
+       "121",
+       "320"
+      ],
+      "output": [
+       "1",
+       "2",
+       "1"
+      ]
+     },
+     {
+      "input": [
+       "0101",
+       "2210",
+       "1213",
+       "0001"
+      ],
+      "output": [
+       "0120",
+       "0221",
+       "0110",
+       "1301"
+      ]
+     },
+     {
+      "input": [
+       "102",
+       "211",
+       "110",
+       "230"
+      ],
+      "output": [
+       "121",
+       "110",
+       "012"
+      ]
+     }
+    ],
+    "test": [
+     "322",
+     "001"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "1"
+     },
+     {
+      "op": "orient",
+      "kind": "cw"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q015",
+   "riddle": {
+    "id": "q015",
+    "title": "Echo in new colours",
+    "examples": [
+     {
+      "input": [
+       "20",
+       "30",
+       "01"
+      ],
+      "output": [
+       "2020",
+       "3030",
+       "0303"
+      ]
+     },
+     {
+      "input": [
+       "20",
+       "13",
+       "01",
+       "22"
+      ],
+      "output": [
+       "2020",
+       "3333",
+       "0303",
+       "2222"
+      ]
+     },
+     {
+      "input": [
+       "132",
+       "011"
+      ],
+      "output": [
+       "332332",
+       "033033"
+      ]
+     }
+    ],
+    "test": [
+     "100",
+     "302",
+     "223"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "1"
+     },
+     {
+      "op": "recolour",
+      "map": [
+       "13"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q016",
+   "riddle": {
+    "id": "q016",
+    "title": "A sideways fall",
+    "examples": [
+     {
+      "input": [
+       "212",
+       "030",
+       "111",
+       "310"
+      ],
+      "output": [
+       "0021",
+       "1311",
+       "0213"
+      ]
+     },
+     {
+      "input": [
+       "12",
+       "20",
+       "10"
+      ],
+      "output": [
+       "002",
+       "121"
+      ]
+     },
+     {
+      "input": [
+       "3000",
+       "1220",
+       "1000"
+      ],
+      "output": [
+       "000",
+       "002",
+       "002",
+       "311"
+      ]
+     }
+    ],
+    "test": [
+     "22",
+     "00",
+     "02"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "down",
+      "background": "0"
+     },
+     {
+      "op": "orient",
+      "kind": "ccw"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q017",
+   "riddle": {
+    "id": "q017",
+    "title": "Frame and echo",
+    "examples": [
+     {
+      "input": [
+       "3231",
+       "0330",
+       "3323"
+      ],
+      "output": [
+       "23",
+       "33",
+       "32",
+       "23",
+       "33",
+       "32"
+      ]
+     },
+     {
+      "input": [
+       "02",
+       "11",
+       "00",
+       "00"
+      ],
+      "output": [
+       "2",
+       "2"
+      ]
+     },
+     {
+      "input": [
+       "0123",
+       "1033"
+      ],
+      "output": [
+       "2",
+       "2"
+      ]
+     }
+    ],
+    "test": [
+     "10",
+     "30",
+     "02"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "2"
+     },
+     {
+      "op": "repeat",
+      "across": "1",
+      "down": "2"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q018",
+   "riddle": {
+    "id": "q018",
+    "title": "An echo that settles",
+    "examples": [
+     {
+      "input": [
+       "1132",
+       "1001"
+      ],
+      "output": [
+       "11321132",
+       "11110000"
+      ]
+     },
+     {
+      "input": [
+       "100",
+       "231",
+       "123"
+      ],
+      "output": [
+       "110000",
+       "231231",
+       "123123"
+      ]
+     },
+     {
+      "input": [
+       "212",
+       "032",
+       "200",
+       "120"
+      ],
+      "output": [
+       "212212",
+       "323200",
+       "220000",
+       "121200"
+      ]
+     }
+    ],
+    "test": [
+     "00",
+     "02",
+     "12"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "1"
+     },
+     {
+      "op": "gravity",
+      "toward": "left",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q019",
+   "riddle": {
+    "id": "q019",
+    "title": "Settle and tint",
+    "examples": [
+     {
+      "input": [
+       "103",
+       "300",
+       "213"
+      ],
+      "output": [
+       "012",
+       "002",
+       "212"
+      ]
+     },
+     {
+      "input": [
+       "3202",
+       "0010",
+       "2033",
+       "2202"
+      ],
+      "output": [
+       "0222",
+       "0001",
+       "0222",
+       "0222"
+      ]
+     },
+     {
+      "input": [
+       "1110",
+       "0133"
+      ],
+      "output": [
+       "0111",
+       "0122"
+      ]
+     }
+    ],
+    "test": [
+     "20",
+     "03"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "right",
+      "background": "0"
+     },
+     {
+      "op": "recolour",
+      "map": [
+       "32"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q020",
+   "riddle": {
+    "id": "q020",
+    "title": "Tidy the frame",
+    "examples": [
+     {
+      "input": [
+       "1131",
+       "0022",
+       "3113"
+      ],
+      "output": [
+       "0031",
+       "1122",
+       "3113"
+      ]
+     },
+     {
+      "input": [
+       "11",
+       "31",
+       "03",
+       "00"
+      ],
+      "output": [
+       "11",
+       "31"
+      ]
+     },
+     {
+      "input": [
+       "001",
+       "122",
+       "012",
+       "021"
+      ],
+      "output": [
+       "001",
+       "022",
+       "012",
+       "121"
+      ]
+     }
+    ],
+    "test": [
+     "103",
+     "000",
+     "310",
+     "010"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "1"
+     },
+     {
+      "op": "gravity",
+      "toward": "down",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q021",
+   "riddle": {
+    "id": "q021",
+    "title": "Turn the copies",
+    "examples": [
+     {
+      "input": [
+       "330",
+       "130",
+       "100",
+       "003"
+      ],
+      "output": [
+       "01130113",
+       "00330033",
+       "30003000"
+      ]
+     },
+     {
+      "input": [
+       "0310",
+       "2033"
+      ],
+      "output": [
+       "2020",
+       "0303",
+       "3131",
+       "3030"
+      ]
+     },
+     {
+      "input": [
+       "22",
+       "20"
+      ],
+      "output": [
+       "2222",
+       "0202"
+      ]
+     }
+    ],
+    "test": [
+     "133",
+     "322"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "1",
+      "down": "2"
+     },
+     {
+      "op": "orient",
+      "kind": "cw"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q022",
+   "riddle": {
+    "id": "q022",
+    "title": "A frame on its side",
+    "examples": [
+     {
+      "input": [
+       "2301",
+       "3321",
+       "2300"
+      ],
+      "output": [
+       "232",
+       "333"
+      ]
+     },
+     {
+      "input": [
+       "232",
+       "030",
+       "233"
+      ],
+      "output": [
+       "333",
+       "203"
+      ]
+     },
+     {
+      "input": [
+       "0230",
+       "0312",
+       "0311",
+       "3001"
+      ],
+      "output": [
+       "0003",
+       "2330",
+       "3110"
+      ]
+     }
+    ],
+    "test": [
+     "101",
+     "000",
+     "230"
+    ],
+    "rule": [
+     {
+      "op": "orient",
+      "kind": "diag"
+     },
+     {
+      "op": "crop",
+      "colour": "3"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q023",
+   "riddle": {
+    "id": "q023",
+    "title": "New frame markers",
+    "examples": [
+     {
+      "input": [
+       "21",
+       "23",
+       "33"
+      ],
+      "output": [
+       "11",
+       "13"
+      ]
+     },
+     {
+      "input": [
+       "03",
+       "21",
+       "01"
+      ],
+      "output": [
+       "11",
+       "01"
+      ]
+     },
+     {
+      "input": [
+       "12",
+       "21",
+       "03",
+       "32"
+      ],
+      "output": [
+       "11",
+       "11",
+       "03",
+       "31"
+      ]
+     }
+    ],
+    "test": [
+     "32",
+     "23",
+     "20",
+     "00"
+    ],
+    "rule": [
+     {
+      "op": "recolour",
+      "map": [
+       "21"
+      ]
+     },
+     {
+      "op": "crop",
+      "colour": "1"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q024",
+   "riddle": {
+    "id": "q024",
+    "title": "Settle inside the frame",
+    "examples": [
+     {
+      "input": [
+       "21",
+       "20",
+       "00"
+      ],
+      "output": [
+       "1"
+      ]
+     },
+     {
+      "input": [
+       "33",
+       "12",
+       "30",
+       "31"
+      ],
+      "output": [
+       "10",
+       "33",
+       "31"
+      ]
+     },
+     {
+      "input": [
+       "013",
+       "022",
+       "033"
+      ],
+      "output": [
+       "1"
+      ]
+     }
+    ],
+    "test": [
+     "01",
+     "10"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "1"
+     },
+     {
+      "op": "gravity",
+      "toward": "down",
+      "background": "0"
+     },
+     {
+      "op": "recolour",
+      "map": [
+       "23"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q025",
+   "riddle": {
+    "id": "q025",
+    "title": "Tilt the coloured echo",
+    "examples": [
+     {
+      "input": [
+       "3020",
+       "2302",
+       "0113",
+       "1303"
+      ],
+      "output": [
+       "0222",
+       "2010",
+       "0212",
+       "2201",
+       "0222",
+       "2010",
+       "0212",
+       "2201"
+      ]
+     },
+     {
+      "input": [
+       "010",
+       "030",
+       "333",
+       "103"
+      ],
+      "output": [
+       "0022",
+       "1220",
+       "0021",
+       "0022",
+       "1220",
+       "0021"
+      ]
+     },
+     {
+      "input": [
+       "30",
+       "00",
+       "12"
+      ],
+      "output": [
+       "002",
+       "201",
+       "002",
+       "201"
+      ]
+     }
+    ],
+    "test": [
+     "0303",
+     "3030",
+     "3200",
+     "2311"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "1"
+     },
+     {
+      "op": "orient",
+      "kind": "ccw"
+     },
+     {
+      "op": "recolour",
+      "map": [
+       "32"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q026",
+   "riddle": {
+    "id": "q026",
+    "title": "Settle before the echo",
+    "examples": [
+     {
+      "input": [
+       "12",
+       "01",
+       "00",
+       "22"
+      ],
+      "output": [
+       "1212",
+       "2121"
+      ]
+     },
+     {
+      "input": [
+       "13",
+       "10",
+       "03"
+      ],
+      "output": [
+       "11",
+       "11"
+      ]
+     },
+     {
+      "input": [
+       "21",
+       "10"
+      ],
+      "output": [
+       "2121",
+       "1010"
+      ]
+     }
+    ],
+    "test": [
+     "31",
+     "33"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "up",
+      "background": "0"
+     },
+     {
+      "op": "crop",
+      "colour": "1"
+     },
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "1"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q027",
+   "riddle": {
+    "id": "q027",
+    "title": "A turn changes the fall",
+    "examples": [
+     {
+      "input": [
+       "1332",
+       "1302"
+      ],
+      "output": [
+       "22",
+       "33",
+       "30",
+       "22"
+      ]
+     },
+     {
+      "input": [
+       "01",
+       "33",
+       "03",
+       "03"
+      ],
+      "output": [
+       "3000",
+       "3332"
+      ]
+     },
+     {
+      "input": [
+       "30",
+       "30",
+       "30"
+      ],
+      "output": [
+       "333",
+       "000"
+      ]
+     }
+    ],
+    "test": [
+     "21",
+     "22",
+     "13"
+    ],
+    "rule": [
+     {
+      "op": "orient",
+      "kind": "cw"
+     },
+     {
+      "op": "gravity",
+      "toward": "left",
+      "background": "0"
+     },
+     {
+      "op": "recolour",
+      "map": [
+       "12"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q028",
+   "riddle": {
+    "id": "q028",
+    "title": "Turn a framed echo",
+    "examples": [
+     {
+      "input": [
+       "220",
+       "300"
+      ],
+      "output": [
+       "3",
+       "3"
+      ]
+     },
+     {
+      "input": [
+       "0022",
+       "0030"
+      ],
+      "output": [
+       "3",
+       "3"
+      ]
+     },
+     {
+      "input": [
+       "0323",
+       "0222",
+       "2020"
+      ],
+      "output": [
+       "3",
+       "2",
+       "3",
+       "3",
+       "2",
+       "3"
+      ]
+     }
+    ],
+    "test": [
+     "0201",
+     "3130",
+     "1000"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "3"
+     },
+     {
+      "op": "orient",
+      "kind": "anti"
+     },
+     {
+      "op": "repeat",
+      "across": "1",
+      "down": "2"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q029",
+   "riddle": {
+    "id": "q029",
+    "title": "Pack a coloured repeat",
+    "examples": [
+     {
+      "input": [
+       "330",
+       "220",
+       "302",
+       "022"
+      ],
+      "output": [
+       "000",
+       "330",
+       "222",
+       "322",
+       "000",
+       "330",
+       "222",
+       "322"
+      ]
+     },
+     {
+      "input": [
+       "11",
+       "11",
+       "12"
+      ],
+      "output": [
+       "00",
+       "00",
+       "02",
+       "00",
+       "00",
+       "02"
+      ]
+     },
+     {
+      "input": [
+       "211",
+       "200",
+       "310",
+       "022"
+      ],
+      "output": [
+       "000",
+       "200",
+       "200",
+       "322",
+       "000",
+       "200",
+       "200",
+       "322"
+      ]
+     }
+    ],
+    "test": [
+     "23",
+     "03",
+     "30"
+    ],
+    "rule": [
+     {
+      "op": "recolour",
+      "map": [
+       "10"
+      ]
+     },
+     {
+      "op": "gravity",
+      "toward": "down",
+      "background": "0"
+     },
+     {
+      "op": "repeat",
+      "across": "1",
+      "down": "2"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q030",
+   "riddle": {
+    "id": "q030",
+    "title": "Copies after the tilt",
+    "examples": [
+     {
+      "input": [
+       "111",
+       "323"
+      ],
+      "output": [
+       "1313",
+       "1212",
+       "1313"
+      ]
+     },
+     {
+      "input": [
+       "3022",
+       "3101"
+      ],
+      "output": [
+       "0000",
+       "3333",
+       "2121",
+       "2121"
+      ]
+     },
+     {
+      "input": [
+       "10",
+       "30",
+       "02"
+      ],
+      "output": [
+       "000000",
+       "132132"
+      ]
+     }
+    ],
+    "test": [
+     "202",
+     "322",
+     "330",
+     "313"
+    ],
+    "rule": [
+     {
+      "op": "gravity",
+      "toward": "right",
+      "background": "0"
+     },
+     {
+      "op": "orient",
+      "kind": "diag"
+     },
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "1"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q031",
+   "riddle": {
+    "id": "q031",
+    "title": "Markers in a mirror",
+    "examples": [
+     {
+      "input": [
+       "10",
+       "10"
+      ],
+      "output": [
+       "1",
+       "1"
+      ]
+     },
+     {
+      "input": [
+       "2220",
+       "1310"
+      ],
+      "output": [
+       "111"
+      ]
+     },
+     {
+      "input": [
+       "231",
+       "001",
+       "000",
+       "020"
+      ],
+      "output": [
+       "11",
+       "10"
+      ]
+     }
+    ],
+    "test": [
+     "3300",
+     "3200"
+    ],
+    "rule": [
+     {
+      "op": "recolour",
+      "map": [
+       "31"
+      ]
+     },
+     {
+      "op": "crop",
+      "colour": "1"
+     },
+     {
+      "op": "orient",
+      "kind": "lr"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q032",
+   "riddle": {
+    "id": "q032",
+    "title": "Pack a turned frame",
+    "examples": [
+     {
+      "input": [
+       "21",
+       "01",
+       "32"
+      ],
+      "output": [
+       "23",
+       "01",
+       "12"
+      ]
+     },
+     {
+      "input": [
+       "0311",
+       "0123",
+       "1232",
+       "1123"
+      ],
+      "output": [
+       "321",
+       "232",
+       "321"
+      ]
+     },
+     {
+      "input": [
+       "223",
+       "302",
+       "020",
+       "230"
+      ],
+      "output": [
+       "032",
+       "002",
+       "023",
+       "322"
+      ]
+     }
+    ],
+    "test": [
+     "02",
+     "30",
+     "02",
+     "03"
+    ],
+    "rule": [
+     {
+      "op": "orient",
+      "kind": "half"
+     },
+     {
+      "op": "crop",
+      "colour": "2"
+     },
+     {
+      "op": "gravity",
+      "toward": "right",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/make-witnesses.mjs@03a94d7#q033",
+   "riddle": {
+    "id": "q033",
+    "title": "Settle the repeated frame",
+    "examples": [
+     {
+      "input": [
+       "031",
+       "131"
+      ],
+      "output": [
+       "031",
+       "031",
+       "131",
+       "131"
+      ]
+     },
+     {
+      "input": [
+       "1212",
+       "0310",
+       "3301"
+      ],
+      "output": [
+       "0200",
+       "0300",
+       "1312",
+       "3211",
+       "1312",
+       "3311"
+      ]
+     },
+     {
+      "input": [
+       "111",
+       "002"
+      ],
+      "output": [
+       "111",
+       "111"
+      ]
+     }
+    ],
+    "test": [
+     "0211",
+     "1330",
+     "0000",
+     "1220"
+    ],
+    "rule": [
+     {
+      "op": "crop",
+      "colour": "1"
+     },
+     {
+      "op": "repeat",
+      "across": "1",
+      "down": "2"
+     },
+     {
+      "op": "gravity",
+      "toward": "down",
+      "background": "0"
+     }
+    ]
+   }
+  },
+  {
+   "source": "tools/desk-check/test/riddle.test.mjs@06965eb#eligible",
+   "riddle": {
+    "id": "q004",
+    "title": "Double take",
+    "examples": [
+     {
+      "input": [
+       "10",
+       "02"
+      ],
+      "output": [
+       "1010",
+       "0202"
+      ]
+     },
+     {
+      "input": [
+       "210",
+       "011"
+      ],
+      "output": [
+       "210210",
+       "011011"
+      ]
+     },
+     {
+      "input": [
+       "12",
+       "00",
+       "20",
+       "22"
+      ],
+      "output": [
+       "1212",
+       "0000",
+       "2020",
+       "2222"
+      ]
+     }
+    ],
+    "test": [
+     "110",
+     "020",
+     "220"
+    ],
+    "rule": [
+     {
+      "op": "repeat",
+      "across": "2",
+      "down": "1"
+     }
+    ]
+   }
+  }
+ ]
+}

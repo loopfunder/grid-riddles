@@ -10,6 +10,9 @@ import { decodeUtf8, FileLimitError, readBoundedFile, finish, safeText, summary 
 import { parseStrictJson } from './lib/strict-json.mjs';
 
 export const LIMITS = Object.freeze({ bytes: 4096, depth: 5, grid: 12, steps: 12, slots: 33, work: 4_000_000 });
+// The published-reference comparison has its own budget, so a large honest riddle
+// keeps the whole verification budget; exhausting either one rejects.
+export const REFERENCE_BUDGET = Object.freeze({ entries: 8192, work: 400_000_000 });
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OPERATIONS = {
   orient: ['kind'], recolour: ['map'], crop: ['colour'],
@@ -389,6 +392,87 @@ function rejectCopy(key, existing, charge) {
   if (same) reject(`this riddle copies the examples in riddles/${same.name}; create different examples`);
 }
 
+// Published references (removed pieces, studies and generated witnesses) use the
+// same exact-copy key and the same teaching distance as accepted peers, against
+// the target slot's own minimum. Their labels name the provenance.
+// Equal copy keys need equal grid sizes up to one joint transpose, so the key of
+// a reference is computed (once, under its own budget) only when sizes agree.
+function lessonShape(examples) {
+  const dims = examples.map(({ input, output }) => [input.length, input[0].length, output.length, output[0].length]);
+  const plain = dims.map(d => d.join('x')).sort().join(',');
+  const turned = dims.map(([a, b, c, d]) => [b, a, d, c].join('x')).sort().join(',');
+  return plain < turned ? plain : turned;
+}
+
+function rejectReferenceCopy(riddle, key, references, charge) {
+  const shape = lessonShape(riddle.examples);
+  const same = references.find(entry => {
+    charge(1 + shape.length);
+    if (entry.shape !== shape) return false;
+    entry.key ??= canonicalExamples(entry.examples, workBudget());
+    charge(1 + entry.key.length + key.length);
+    return entry.key === key;
+  });
+  if (same) reject(`this riddle copies the examples of ${same.label}; create different examples`);
+}
+
+function compareReferences(riddle, references, quality, charge) {
+  if (!quality || !references.length) return;
+  const views = ORIENTATIONS.map(kind => profile(riddle.examples, grid => orient(grid, kind)));
+  const cells = riddle.examples.reduce((n, pair) => n + area(pair.input) + area(pair.output), 0);
+  for (const entry of references) {
+    charge(1 + 24 * (entry.cells + cells));
+    const distance = teachingDistance(views, entry.profile, PERMUTATIONS);
+    if (distance + 1e-9 < quality.min_distance) {
+      reject(`teaching grids are ${distance.toFixed(2)}% distant from ${entry.label}; this slot needs at least ${quality.min_distance}%. Change the clue layouts`);
+    }
+  }
+}
+
+const REFERENCE_SPEC = Object.freeze({ max_width: LIMITS.grid, max_height: LIMITS.grid, max_steps: LIMITS.steps });
+export const REFERENCE_LESSONS = 512;
+
+// The project's own grid rules decide what counts as a lesson: an object whose
+// "examples" are exactly three valid input/output pairs. A study may be one
+// riddle, or a table holding many; anything else yields no lesson.
+export function referenceLessons(text) {
+  if (typeof text !== 'string') return [];
+  let value;
+  try {
+    value = parseStrictJson(text, { maxDepth: LIMITS.depth + 3, maxLength: 1 << 20 });
+  } catch {
+    return [];
+  }
+  const lessons = [];
+  const visit = (node, depth) => {
+    if (lessons.length >= REFERENCE_LESSONS) return;
+    if (object(node) && Array.isArray(node.examples) && node.examples.length === 3) {
+      try {
+        node.examples.forEach((pair, i) => {
+          if (!exact(pair, ['input', 'output'])) reject(`example ${i + 1} is not a pair`);
+          validateGrid(pair.input, `example ${i + 1} input`, REFERENCE_SPEC);
+          validateGrid(pair.output, `example ${i + 1} output`, REFERENCE_SPEC);
+        });
+        lessons.push(node.examples.map(({ input, output }) => ({ input, output })));
+        return;
+      } catch (e) {
+        if (!(e instanceof Rejection)) throw e;
+      }
+    }
+    if (depth >= 3) return;
+    if (Array.isArray(node)) node.forEach(value => visit(value, depth + 1));
+    else if (object(node)) Object.values(node).forEach(value => visit(value, depth + 1));
+  };
+  visit(value, 0);
+  return lessons;
+}
+
+// A reference lesson as the comparisons use it. Its copy key is computed lazily.
+export function prepareReference(examples, label) {
+  const cells = examples.reduce((n, pair) => n + area(pair.input) + area(pair.output), 0);
+  return { label, examples, shape: lessonShape(examples), profile: profile(examples), cells };
+}
+
 function minimum(value, limit, label) {
   if (value < limit) reject(`${label}: ${value}, this slot needs at least ${limit} (add ${limit - value})`);
 }
@@ -440,7 +524,7 @@ function compareLessons(riddle, existing, quality) {
   }
 }
 
-function judgement(text, { expectedId, spec, existing = [], charge }) {
+function judgement(text, { expectedId, spec, existing = [], references = [], charge }) {
   validateSpec(spec);
   const riddle = parseRiddle(text, expectedId, spec);
   const answer = verify(riddle, spec, charge);
@@ -448,6 +532,13 @@ function judgement(text, { expectedId, spec, existing = [], charge }) {
   rejectCopy(key, existing, charge);
   verifyQuality(riddle, spec, charge);
   compareLessons(riddle, existing, spec.quality);
+  // After every native check, so each existing rejection keeps its reason.
+  if (references.length) {
+    if (references.length > REFERENCE_BUDGET.entries) reject('too many published references to verify');
+    const referenceCharge = workBudget(REFERENCE_BUDGET.work);
+    rejectReferenceCopy(riddle, key, references, referenceCharge);
+    compareReferences(riddle, references, spec.quality, referenceCharge);
+  }
   const grids = [...riddle.examples.flatMap(pair => [pair.input, pair.output]), riddle.test, answer];
   const colours = new Set();
   for (const grid of grids) {
@@ -505,7 +596,7 @@ export function readSubmission(file) {
   return decoded.text;
 }
 
-function existingKeys(dir, { skipName, charge, specsDir }) {
+export function existingKeys(dir, { skipName, charge = workBudget(), specsDir }) {
   try {
     if (!statSync(dir).isDirectory()) reject('base riddle folder is not a directory');
   } catch {
@@ -538,8 +629,11 @@ function existingKeys(dir, { skipName, charge, specsDir }) {
   return existing;
 }
 
-export function checkAgainstBase(text, { specsDir, expectedId, existingDir, skipName, catalogue = false }) {
-  return verdict(() => {
+// `references` is an optional loader returning { history, accepted, entries }.
+// It is called once per check; a loader failure is a rejection (fails closed).
+export function checkAgainstBase(text, { specsDir, expectedId, existingDir, skipName, catalogue = false, references }) {
+  let note;
+  const result = verdict(() => {
     let spec = loadSpec(specsDir, expectedId);
     if (catalogue) {
       const legacy = JSON.parse(readFileSync(join(specsDir, '..', 'legacy.json'), 'utf8'));
@@ -550,9 +644,22 @@ export function checkAgainstBase(text, { specsDir, expectedId, existingDir, skip
     }
     const charge = workBudget();
     const existing = existingDir ? existingKeys(existingDir, { skipName, charge, specsDir }) : [];
-    const result = judgement(text, { expectedId, spec, charge, existing });
-    return result;
+    let entries = [];
+    if (references) {
+      let corpus;
+      try {
+        corpus = references();
+      } catch (e) {
+        reject(`cannot read the published references: ${e.message}`);
+      }
+      if (!corpus.history) note = 'removed-piece check skipped: no full Git history here (current generator outputs and recorded studies were still compared)';
+      // Bytes accepted at HEAD are a readback of accepted work: never compare a piece with itself.
+      if (!corpus.accepted.has(createHash('sha256').update(text).digest('hex'))) entries = corpus.entries;
+    }
+    return judgement(text, { expectedId, spec, charge, existing, references: entries });
   });
+  if (note) result.note = note;
+  return result;
 }
 
 export function resultVerdict(itemId, result) {
@@ -563,7 +670,7 @@ export function resultVerdict(itemId, result) {
   };
 }
 
-function main() {
+async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: Object.fromEntries(['gate', 'out', 'id', 'existing', 'specs'].map(key => [key, { type: 'string' }])),
@@ -603,7 +710,14 @@ function main() {
     // any base file, and a witness outside the base directory never skips by name.
     const skipName = !values.gate && realpathSync(file) === join(realpathSync(existingDir), itemId + '.json')
       ? itemId + '.json' : undefined;
-    const result = checkAgainstBase(text, { specsDir, expectedId: itemId, existingDir, skipName });
+    // The trusted gate needs full history; a local recheck may lack it and says so.
+    // A local run against another book (--existing or --specs) is a test harness
+    // and compares with that book only.
+    const { publishedReferences } = await import('./riddle-references.mjs');
+    const references = values.gate || (!values.existing && !values.specs)
+      ? () => publishedReferences({ root: ROOT, requireHistory: Boolean(values.gate) }) : undefined;
+    const result = checkAgainstBase(text, { specsDir, expectedId: itemId, existingDir, skipName, references });
+    if (result.note) console.log(result.note);
     const entry = resultVerdict(itemId, result);
     summary(`### desk-check: riddle ${isId(itemId) ? itemId : ''} ${result.ok ? 'accepted' : 'rejected'}\n\n${entry.summary ?? 'See the check output for the rejection reason.'}`);
     process.exitCode = finish(out, entry);
@@ -613,4 +727,5 @@ function main() {
   }
 }
 
+// Not awaited: main() imports riddle-references.mjs, which imports this module.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

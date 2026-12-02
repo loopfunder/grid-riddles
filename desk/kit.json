@@ -11,6 +11,14 @@
     "q003"
   ],
   "specs": true,
+  "references": [
+    "test/fixtures/*.json",
+    "tools/slot-studies.json",
+    "docs/*.md",
+    "*.md",
+    "witnesses/*.json",
+    "tools/desk-check/historical-studies.json"
+  ],
   "pages": [
     "index.html",
     "src",

@@ -26,3 +26,7 @@ test('only production main builds the catalogue, and Pages deployment waits for 
   assert.match(main, /fetch-depth: 0\n\s+persist-credentials: false/);
   assert.match(main, /!github.event.repository.private/);
 });
+
+test('the trusted base checkout keeps full history so removed pieces and earlier studies stay references', () => {
+  assert.match(read('desk-check'), /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n\s+path: base\n\s+fetch-depth: 0\n\s+persist-credentials: false/);
+});

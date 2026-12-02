@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as checker from '../tools/desk-check/riddle.mjs';
+import { crossCheckDesigns } from '../tools/desk-check/fixture-studies.mjs';
 
 const spec = { max_width: 12, max_height: 12, max_steps: 12, min_kinds: 1 };
 const directions = ['up', 'right', 'down', 'left'];
@@ -128,8 +129,11 @@ test('independent oracle checks decisions and answers on 720 deterministic gener
   let seed = 0x567a3319;
   const random = max => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 12) % max;
   let accepted = 0;
+  // These cases are published studies; the checker's reference copy must match them.
+  const designs = crossCheckDesigns();
   for (let trial = 0; trial < 720; trial++) {
     const riddle = generated(random, trial);
+    assert.deepEqual(designs[trial], { trial, rule: riddle.rule, inputs: [...riddle.examples.map(e => e.input), riddle.test] });
     const expected = oracleAccepts(riddle);
     const actual = checker.checkRiddle(JSON.stringify(riddle), { spec, expectedId: 'q004' });
     assert.equal(actual.ok, expected, JSON.stringify({ trial, riddle, errors: actual.errors }));

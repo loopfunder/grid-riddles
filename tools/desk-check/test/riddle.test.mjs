@@ -8,10 +8,12 @@ import { test } from 'node:test';
 
 const CHECK = fileURLToPath(new URL('../riddle.mjs', import.meta.url));
 const FINAL = fileURLToPath(new URL('../final.mjs', import.meta.url));
+// One-row first input: admissible under this test's item, never at a real slot.
+// The two-row version is a published study (tools/desk-check/historical-studies.json).
 const eligible = {
   id: 'q004', title: 'Double take',
   examples: [
-    { input: ['10','02'], output: ['1010','0202'] },
+    { input: ['20'], output: ['2020'] },
     { input: ['210','011'], output: ['210210','011011'] },
     { input: ['12','00','20','22'], output: ['1212','0000','2020','2222'] },
   ],
