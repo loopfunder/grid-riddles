@@ -158,7 +158,7 @@ function slotCard({id, title, detail}) {
   image.loading = 'lazy';
   const header = el('span','slot-heading');
   const status = el('span','slot-state');
-  const compute = ['light','standard','heavy'].includes(detail.effort.model) ? ' · '+detail.effort.model+' compute' : '';
+  const compute = ['light','standard','heavy'].includes(detail.effort.model) ? ' · '+detail.effort.model+' effort' : '';
   header.append(el('span','eyebrow',id.toUpperCase()+' · '+detail.tier),
     el('strong',null,title), el('span','card-meta','About '+detail.effort.minutes+' min'+compute),status);
   button.append(image,header);
