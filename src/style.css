@@ -27,6 +27,9 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .brand-mark i:nth-child(3) { background: #c8923f; }
 .imprint, .eyebrow, #plate-id, .facts, #plate-count, #book-count { font: 600 .68rem/1.5 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
 .imprint, .eyebrow, #plate-count, #book-count { color: var(--muted); }
+#book-count { text-align: right; max-width: 48ch; }
+.shelf-heading { flex-wrap: wrap; }
+@media (max-width: 40rem) { #book-count { text-align: left; } }
 .imprint b, .footer b { color: #9a865c; padding-inline: .45rem; }
 .intro { display: grid; grid-template-columns: 1.04fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(2rem, 4.4vw, 4.1rem); }
 .eyebrow i { display: inline-block; width: .55rem; height: .55rem; background: #99a780; margin-right: .5rem; }

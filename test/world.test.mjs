@@ -30,17 +30,20 @@ test('live snapshots replace markers, publication supplies the piece, removals s
   }
 });
 
-test('an undated seed, historical occupant, removal and replacement replay in order', () => {
+test('an undated seed and a refill replay in order; a removed occupant never appears', () => {
   assert.ok(viewer.planReplay,'the book exposes replay frames');
   const pieces = [local('q001'),local('q004')];
   const row = (title,accepted_at,removed_at=null) => ({item_id:'q004',title,accepted_at,removed_at});
   const replay = viewer.planReplay(pieces,{items:[row('Now','2026-12-03'),row('Earlier','2026-12-01','2026-12-02')]});
+  assert.equal(replay.length,2);
   assert.deepEqual(replay.frame(0).pieces,[]);
   assert.deepEqual(replay.frame(1).pieces,[pieces[0]]);
-  assert.deepEqual(replay.frame(2).historical.map(p=>p.title),['Earlier']);
-  assert.deepEqual(replay.frame(3).pieces,[pieces[0]]);
-  assert.equal(replay.frame(3).historical.length,0);
-  assert.deepEqual(replay.frame(4).pieces,pieces);
+  assert.deepEqual(replay.frame(2).pieces,pieces);
+  for (let i = 0; i <= replay.length; i++) {
+    assert.equal(replay.frame(i).historical.length,0);
+    assert.notEqual(replay.frame(i).last?.row.title,'Earlier');
+    assert.equal(replay.frame(i).last?.remove,undefined);
+  }
   assert.deepEqual(viewer.planReplay(pieces,null).frame(2).pieces,pieces);
 });
 

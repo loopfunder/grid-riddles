@@ -1,35 +1,25 @@
 import {isId,project,readDesk} from './live-book.js';
 
 export function planReplay(pieces, history) {
+  // Removed pieces never appear in public: a removed row is left out entirely,
+  // and a refill arrives as a normal placement.
   const published = new Map(pieces.map(p => [p.id,p]));
   const rows = (history?.items ?? []).filter(r => isId(r?.item_id) && Number.isFinite(Date.parse(r.accepted_at))
-    && (published.has(r.item_id) || Number.isFinite(Date.parse(r.removed_at))));
-  const recorded = new Set(rows.filter(r => !r.removed_at).map(r => r.item_id));
-  const former = new Set(rows.filter(r => r.removed_at).map(r => r.item_id));
-  const steps = [];
-  for (const record of rows) {
-    const row = record.removed_at ? record : {...record,title:published.get(record.item_id).title};
-    steps.push({row,at:row.accepted_at,time:Date.parse(row.accepted_at)});
-    if (Number.isFinite(Date.parse(row.removed_at))) steps.push({row,remove:true,at:row.removed_at,time:Date.parse(row.removed_at)});
-  }
+    && !r.removed_at && published.has(r.item_id));
+  const recorded = new Set(rows.map(r => r.item_id));
+  const steps = rows.map(record => {
+    const row = {...record,title:published.get(record.item_id).title};
+    return {row,at:row.accepted_at,time:Date.parse(row.accepted_at)};
+  });
   for (const p of pieces) {
-    if (!recorded.has(p.id)) steps.push({row:{item_id:p.id,title:p.title,handle:p.author},time:former.has(p.id)?Infinity:-Infinity});
+    if (!recorded.has(p.id)) steps.push({row:{item_id:p.id,title:p.title,handle:p.author},time:-Infinity});
   }
   steps.sort((a,b) => a.time-b.time || a.row.item_id.localeCompare(b.row.item_id));
   return {length:steps.length,interval:Math.min(250,40000/Math.max(1,steps.length)),frame(position) {
     const visible = new Map();
-    for (const step of steps.slice(0,position)) {
-      const id = step.row.item_id;
-      if (!step.remove) visible.set(id,step.row);
-      else if (visible.get(id) === step.row) visible.delete(id);
-    }
-    const entries = [], historical = [];
-    for (const [id,row] of visible) {
-      if (published.has(id) && !row.removed_at) entries.push(published.get(id));
-      else historical.push(row);
-    }
+    for (const step of steps.slice(0,position)) visible.set(step.row.item_id,published.get(step.row.item_id));
     const end = position === steps.length;
-    return {pieces:end?pieces:entries,historical:end?[]:historical,last:steps[position-1],end};
+    return {pieces:end?pieces:[...visible.values()],historical:[],last:steps[position-1],end};
   }};
 }
 
@@ -47,7 +37,7 @@ export function replayControls(get, live, draw, onMode, motion) {
     const last = frame.last;
     const date = last?.at ? new Date(last.at).toISOString().slice(0,10) : 'Date unrecorded';
     const count = frame.pieces.length+frame.historical.length;
-    const action = last ? last.row.title+' · '+(last.remove?'Removed':'Placed') : 'Before the first arrival';
+    const action = last ? last.row.title+' · Placed' : 'Before the first arrival';
     const text = [action, date, count+' in the book'].join(' · ');
     get('replay-progress').textContent = text;
     scrub.value = to;

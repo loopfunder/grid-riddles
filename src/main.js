@@ -1,6 +1,7 @@
 import {LiveBook, isId, label, relative, watchBook} from './live-book.js';
 import {replayControls} from './book-replay.js';
 import {presence} from './book-presence.js';
+import {readBoard, countParts, countLine} from './count-line.js';
 export {LiveBook} from './live-book.js';
 export {planReplay} from './book-replay.js';
 
@@ -347,6 +348,24 @@ async function mount() {
   const people = presence(get,motion);
   let current, featured, riddles = [], playback;
   let previousIds, lastStrip, lastStates = new Map();
+  // One count line from the desk board read at page load (and again when a new
+  // contributor's piece is published); without it, only the built part shows.
+  const words = {built_one:'riddle',built_many:'riddles',item_one:'riddle slot',item_many:'riddle slots'};
+  const founders = new Set(['q001','q002','q003']);
+  let board = null, boardAsked = 0;
+  function askBoard() {
+    boardAsked = Date.now();
+    readBoard('grid-riddles',AbortSignal.timeout(8000)).then(next => {
+      board = next;
+      if (!playback?.active) counts();
+    }).catch(() => {});
+  }
+  function counts() {
+    const ids = riddles.map(p => p.id);
+    get('book-count').textContent = countLine(countParts(ids,board,founders),words);
+    get('slot-count').textContent = board ? board.open+' open' : '';
+    if (board && Date.now()-boardAsked > 60000 && ids.some(id => board.tickets.has(id) && !board.merged.has(id))) askBoard();
+  }
   const rank = {starter:1,standard:2,showcase:3};
   function cover() {
     const next = [...riddles].sort((a,b) => (rank[b.tier] ?? 0)-(rank[a.tier] ?? 0) || b.stats.steps-a.stats.steps)[0];
@@ -409,11 +428,7 @@ async function mount() {
     }
     const changes = [];
     for (const [id,state] of states) if (lastStates.get(id) !== state) changes.push(id.toUpperCase()+' · '+state);
-    for (const [id,state] of lastStates) {
-      if (states.has(id)) continue;
-      if (state.startsWith('Placed')) changes.push(id.toUpperCase()+' · Removed');
-      else if (live.online) changes.push(id.toUpperCase()+' · Slot reopened');
-    }
+    // Removals are not announced: a removed piece simply leaves the book.
     if (lastStates.size && changes.length) get('activity-news').textContent = changes.join('. ');
     lastStates = states;
   }
@@ -445,23 +460,20 @@ async function mount() {
       nodes.push(item);
     }
     reconcile(get('riddle-list'),nodes);
-    get('book-count').textContent = nodes.length+' '+(nodes.length===1?'riddle':'riddles');
+    if (playingBack) get('book-count').textContent = nodes.length+' '+(nodes.length===1?'riddle':'riddles');
     get('empty-book').hidden = Boolean(nodes.length);
     get('empty-book').textContent = playingBack?'The book is empty.':'No riddles yet. The first checked piece will open the book.';
     cover();
-    let open = 0;
     const slotNodes = live.catalogue.slots.map(slot => {
       const key = JSON.stringify(slot);
       if (openings.get(slot.id)?.key !== key) openings.set(slot.id,{...slotCard(slot),key});
       const entry = openings.get(slot.id), row = live.status(slot.id);
       entry.update(row,playingBack);
-      if (!row) open++;
       return entry.item;
     });
     reconcile(get('slot-list'),slotNodes);
     get('slot-heading').hidden = get('slot-list').hidden = playingBack && !frame.end;
-    get('slot-count').textContent = open+' open';
-    if (!playingBack) strip();
+    if (!playingBack) {counts();strip();}
     route(false);
     if (focusPlate && document.activeElement === document.body) {
       (document.querySelector('[data-plate="'+focusPlate+'"] :is(a,button)') || get('book-title')).focus({preventScroll:true});
@@ -519,6 +531,7 @@ async function mount() {
     people.sync(!replay && !document.hidden);
   }
   playback = replayControls(get,live,render,mode,motion);
+  askBoard();
   render();
   void playback.sync();
   mode(playback.active);
